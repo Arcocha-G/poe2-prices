@@ -5,11 +5,11 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-permissions:
-  contents: write
-concurrency: prices
 jobs:
   update:
+    concurrency: prices
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,3 +33,27 @@ jobs:
           git add -A
           git commit -q -m "Prices $(date -u +%FT%H:%MZ)"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+  # GitHub's own schedule can skip hours, so every run also starts the next one. The "hourly" environment holds this job
+  # back with its wait timer (repository Settings > Environments), which uses no machine. A newer run replaces the waiting one.
+  next:
+    needs: update
+    if: ${{ !cancelled() }}
+    concurrency:
+      group: next
+      cancel-in-progress: true
+    permissions:
+      actions: write
+    environment: hourly
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Start the next update
+        run: |
+          started=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          if [ $(( $(date +%s) - $(date -d "$started" +%s) )) -lt 60 ]; then
+            echo "::error::The wait timer is missing, so the next run was not started"; exit 1
+          fi
+          for wait in 10 30 60 120 0; do gh workflow run prices.yml --ref main && exit 0; sleep $wait; done; exit 1
