@@ -25,6 +25,10 @@ header .wrap{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justi
 #tape span{margin-right:32px}
 @keyframes tape{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){#tape{overflow-x:auto}#tape div{animation:none}}
+.get{display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;margin-top:16px;padding:12px 16px;border:1px solid var(--gold);border-radius:6px;background:var(--panel)}
+.get>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.get>div>a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:4px;background:var(--gold);color:#17130a;font-weight:600;text-decoration:none}
+.get p{font-size:15px;line-height:1.35;color:var(--dim)}.get p a{color:var(--ink)}
 .top{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding-block:16px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
 .quote{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:flex-start}
@@ -63,11 +67,15 @@ tbody tr:hover{background:#1b2922}tr.on{background:#26301f}
 td svg{display:inline-block;vertical-align:middle}
 #more{margin-top:12px;width:100%}
 footer{color:var(--dim);font-size:15px;padding-bottom:40px}
-@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.movers{grid-template-columns:1fr}#chart{height:230px}td,th button{padding:0 5px}.v,.s,.h1{display:none}.star,.pin{width:32px}td{font-size:15px}}
+@media(max-width:860px){.get{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.get>div{grid-template-columns:minmax(0,1fr)}.get>div>a{justify-content:center}.movers{grid-template-columns:1fr}#chart{height:230px}td,th button{padding:0 5px}.v,.s,.h1{display:none}.star,.pin{width:32px}td{font-size:15px}}
 </style></head><body>
 <header><div class="wrap"><h1>PoE 2 currency panel</h1><p id="status" role="status">Loading prices…</p></div></header>
 <div id="tape" aria-hidden="true"><div></div></div>
+<aside class="wrap" aria-label="Downloads for the game"><div class="get">
+<div><a href="FloorPrices.zip" download>Download price overlay</a><p>Press F4 in the game to see what items on the floor are worth. Early version, not yet confirmed in the real game. Windows may warn that it is unsigned. <a href="https://github.com/Arcocha-G/poe2-prices/blob/main/overlay/README.txt">Instructions</a></p></div>
+<div><a href="Arcocha-Money-Maker.filter" download>Download loot filter</a><p>Highlights drops by today’s prices. Save it in Documents\My Games\Path of Exile 2, then pick it in the game’s item filter options. For newer prices, download it again and type /reloaditemfilter in chat.</p></div>
+</div></aside>
 <main class="wrap" id="main" hidden>
 <section class="top">
   <div class="box">
@@ -89,7 +97,7 @@ footer{color:var(--dim);font-size:15px;padding-bottom:40px}
   <div class="tools"><input id="q" type="search" placeholder="Find an item" aria-label="Find an item"><select id="cat" aria-label="Category"></select></div>
   <div class="scroll"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
   <button id="more" hidden>Show more</button></section>
-<footer><p>Prices from <a href="https://poe.ninja/poe2/economy" style="color:inherit">poe.ninja</a>, in-game currency exchange. Updated about every hour. In Auto and Divine, changes are measured against the divine, and the divine itself against the exalted. Volume is the value traded, in divines. A price with little volume can be far off.</p><p>Floor price overlay for the game: <a href="FloorPrices.zip" style="color:inherit">download for Windows</a>. Early version, not yet confirmed in the real game. Windows may warn about an unknown publisher, because the program is not signed. <a href="https://github.com/Arcocha-G/poe2-prices/blob/main/overlay/README.txt" style="color:inherit">Instructions</a>.</p><p>Fan-made. This product isn’t affiliated with or endorsed by Grinding Gear Games in any way. Not affiliated with poe.ninja.</p></footer>
+<footer><p>Prices from <a href="https://poe.ninja/poe2/economy" style="color:inherit">poe.ninja</a>, in-game currency exchange. Updated about every hour. In Auto and Divine, changes are measured against the divine, and the divine itself against the exalted. Volume is the value traded, in divines. A price with little volume can be far off.</p><p>The loot filter is built on NeverSink’s filter (<a href="LICENSE-NeverSink.txt" style="color:inherit">MIT licence</a>).</p><p>Fan-made. This product isn’t affiliated with or endorsed by Grinding Gear Games in any way. Not affiliated with poe.ninja.</p></footer>
 </main>
 <script>
 {

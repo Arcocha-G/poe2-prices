@@ -22,6 +22,8 @@ jobs:
         run: node update-prices.mjs public || { tail -1 public/update.log; exit 1; }
       - name: Build the panel
         run: tail -1 public/update.log && node build-site.mjs public
+      - name: Rebuild the loot filter
+        run: node build-filter.mjs public
       - name: Publish
         run: |
           cd public

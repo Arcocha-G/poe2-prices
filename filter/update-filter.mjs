@@ -1,0 +1,145 @@
+// Rebuilds "Arcocha Money Maker.filter" from prices.json. Node 18+, no packages.
+// update-prices.mjs runs this after every price update; it can also be run by hand:
+//   node update-filter.mjs [folder with prices.json and filter-template.txt] [output .filter file]
+// Reads:  prices.json, filter-template.txt (NeverSink's filter plus Arcocha's fixed rules)
+// Writes: the .filter file, only when a rule changed, and filter-status.json (last check, rates, what moved)
+import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const DIR = path.resolve(process.argv[2] ?? path.dirname(fileURLToPath(import.meta.url)));
+const OUT = path.resolve(process.argv[3] ?? path.join(DIR, '..', 'Arcocha Money Maker.filter'));
+const MARK = '#@@LIVE_PRICES@@';
+
+// Tier limits, in Chaos Orbs. Edit these to be pickier or looser.
+const LIMITS = { S: 8, A: 1, B: 0.4, C: 0.16 }; // anything below C is small and silent
+const STACKS = [2, 3, 5, 10, 20, 50];
+const UNIQUE_LISTINGS = 5; // ignore unique prices based on fewer listings
+const NAMES = { S: 'always grab', A: 'worth a stop', B: 'decent', C: 'minor', D: 'small and silent' };
+
+const LOOK = {
+  S: ['SetFontSize 45', 'SetTextColor 255 0 0 255', 'SetBorderColor 255 0 0 255', 'SetBackgroundColor 255 255 255 255',
+    'PlayAlertSound 6 300', 'PlayEffect Red', 'MinimapIcon 0 Red Star'],
+  A: ['SetFontSize 45', 'SetTextColor 255 255 255 255', 'SetBorderColor 255 255 255 255', 'SetBackgroundColor 245 105 90 255',
+    'PlayAlertSound 1 300', 'PlayEffect Red', 'MinimapIcon 0 Red Circle'],
+  B: ['SetFontSize 42', 'SetTextColor 0 0 0 255', 'SetBorderColor 0 0 0 255', 'SetBackgroundColor 245 105 90 255',
+    'PlayAlertSound 2 300', 'PlayEffect Yellow', 'MinimapIcon 1 Yellow Circle'],
+  C: ['SetFontSize 42', 'SetTextColor 0 0 0 255', 'SetBorderColor 0 0 0 255', 'SetBackgroundColor 245 139 87 255',
+    'MinimapIcon 1 Yellow Circle', 'PlayEffect White Temp'],
+  D: ['SetFontSize 32', 'SetTextColor 170 158 130 230', 'SetBorderColor 90 85 70 200', 'SetBackgroundColor 20 20 0 200',
+    'DisableDropSound True'],
+};
+
+const read = (name) => readFileSync(path.join(DIR, name), 'utf8');
+const tierOf = (chaos) => Object.keys(LIMITS).find((t) => chaos >= LIMITS[t]) ?? 'D';
+// Few trades means the price is a guess: those items keep NeverSink's own tier.
+const traded = (i) => i.volume >= 1 || i.volume / i.divine >= 50;
+const list = (names) => [...names].sort().map((n) => `"${n}"`).join(' ');
+const block = (note, conditions, look) => [`Show # ${note}`, ...[...conditions, ...look].map((l) => '\t' + l), ''].join('\n') + '\n';
+
+function writeSafely(target, text) {
+  const tmp = path.join(DIR, 'filter.tmp'); // not in the game folder, so the game never lists it
+  writeFileSync(tmp, text, 'utf8');
+  for (let i = 0; ; i++) {
+    try { return renameSync(tmp, target); }
+    catch (e) {
+      if (i >= 5) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500); // OneDrive can hold the file for a moment
+    }
+  }
+}
+
+const prices = JSON.parse(read('prices.json'));
+const template = read('filter-template.txt').replace(/\r/g, '');
+const { exaltedPerChaos, exaltedPerDivine, chaosPerDivine } = prices.rates;
+if (prices.schema !== 1) throw new Error(`unknown price file version ${prices.schema}`);
+if (![exaltedPerChaos, exaltedPerDivine, chaosPerDivine].every((r) => r > 0)) throw new Error('rates are missing');
+if (template.split(MARK).length !== 2) throw new Error('filter-template.txt needs exactly one live price marker');
+
+// One name the game does not know makes it reject the whole filter, so only names already in NeverSink's filter are used.
+const known = new Set([...template.matchAll(/^#?\tBaseType == [^\n]*/gm)].flatMap((l) => [...l[0].matchAll(/"([^"]+)"/g)].map((m) => m[1])));
+
+const single = {}, stacks = {}, gems = {}, tiers = {}, skipped = [];
+let priced = 0;
+const put = (group, key, name) => (group[key] ??= new Set()).add(name);
+for (const i of prices.items) {
+  if (i.kind !== 'exchange' || i.name === 'Verisium') continue; // Verisium only matters in big stacks; NeverSink has rules for those
+  if (!(i.chaos > 0) || !traded(i)) continue;
+  const isGem = i.level != null; // gem rules match part of the name, the way NeverSink's own do
+  if (!isGem && !known.has(i.base)) { skipped.push(i.name); continue; }
+  const tier = tierOf(i.chaos);
+  tiers[i.name] = tier;
+  priced++;
+  if (isGem) { (gems[tier] ??= []).push(i); continue; }
+  put(single, tier, i.base);
+  for (const up of ['S', 'A']) { // a stack that reaches a higher tier gets that tier's look
+    if (LIMITS[up] <= i.chaos) continue;
+    const n = STACKS.find((s) => s * i.chaos >= LIMITS[up]);
+    if (n) put(stacks, `${up} ${n}`, i.base);
+  }
+}
+if (priced < 300) throw new Error(`only ${priced} usable prices, keeping the current filter`);
+
+// Uniques drop unidentified, so only the base is known: use the cheapest and dearest unique on it.
+const bases = {};
+for (const i of prices.items) {
+  if (i.kind !== 'stash' || !/^Unique(Weapons|Armours|Accessories|Flasks|Charms|Jewels)$/.test(i.category)) continue;
+  if (i.corrupted || !(i.chaos > 0) || !known.has(i.base)) continue;
+  const b = (bases[i.base] ??= { min: Infinity, max: 0 });
+  b.min = Math.min(b.min, i.chaos);
+  if (i.listings >= UNIQUE_LISTINGS) b.max = Math.max(b.max, i.chaos);
+}
+const sure = [], maybe = [];
+for (const [base, b] of Object.entries(bases)) {
+  if (b.min >= LIMITS.S && b.max >= LIMITS.S) sure.push(base);
+  else if (b.max >= chaosPerDivine) maybe.push(base);
+}
+for (const b of sure) tiers[`Unique ${b}`] = 'S';
+for (const b of maybe) tiers[`Unique ${b}`] = 'A';
+
+const from = (t) => (t === 'D' ? `under ${LIMITS.C} chaos` : `${LIMITS[t]}+ chaos`);
+let rules = '';
+if (sure.length) rules += block('uniques: every unique on this base sells for 8+ chaos', ['Rarity Unique', `BaseType == ${list(sure)}`], LOOK.S);
+if (maybe.length) rules += block('uniques: one unique on this base sells for 1+ divine, check it', ['Rarity Unique', `BaseType == ${list(maybe)}`], LOOK.A);
+for (const t of ['S', 'A', 'B', 'C', 'D']) {
+  if (single[t]) rules += block(`${from(t)} each: ${NAMES[t]}`, [`BaseType == ${list(single[t])}`], LOOK[t]);
+  for (const g of (gems[t] ?? []).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    // cheap gems stay visible while levelling, where they are used rather than sold
+    const where = t === 'D' ? ['AreaLevel >= 75'] : [];
+    rules += block(`${from(t)}: ${g.name}`, [`GemLevel ${g.level}`, `BaseType "${g.base}"`, ...where], LOOK[t]);
+  }
+  // Stacks for the next tier must come before the smaller look of a single item.
+  const next = { S: 'S', A: 'A' }[t];
+  if (next) for (const n of [...STACKS].reverse()) {
+    const names = stacks[`${next} ${n}`];
+    if (names) rules += block(`stacks of ${n}+ worth ${LIMITS[next]}+ chaos`, [`StackSize >= ${n}`, `BaseType == ${list(names)}`], LOOK[next]);
+  }
+}
+
+const ex = (t) => (LIMITS[t] * exaltedPerChaos).toFixed(1);
+const header = `#===============================================================================================================
+# ARCOCHA MONEY MAKER - live price rules on top of NeverSink's filter (MIT licence, credits below)
+# Prices: ${prices.source}, ${prices.league}, ${prices.updated}
+# 1 divine = ${chaosPerDivine} chaos = ${exaltedPerDivine} exalted
+# White/red: ${LIMITS.S}+ chaos. Coral with white text: ${LIMITS.A}+ chaos. Coral with black text: ${ex('B')}+ exalted. Orange: ${ex('C')}+ exalted. Small: less.
+# Made by update-filter.mjs. Changes made here by hand are lost at the next price update.
+#===============================================================================================================
+
+`;
+const text = template.replace(MARK + '\n', () => header + rules);
+const compare = (s) => s.replace(/\r/g, '').replace(/^#.*\n/gm, '');
+const changed = !existsSync(OUT) || compare(readFileSync(OUT, 'utf8')) !== compare(text);
+if (changed) writeSafely(OUT, text.replace(/\n/g, '\r\n'));
+
+let old = {};
+try { old = JSON.parse(read('filter-status.json')); } catch {}
+const moved = Object.keys({ ...old.tiers, ...tiers }).filter((n) => old.tiers && old.tiers[n] !== tiers[n])
+  .map((n) => ({ item: n, from: old.tiers[n] ?? null, to: tiers[n] ?? null }));
+const status = {
+  checked: new Date().toISOString(), prices: prices.updated,
+  filterChanged: changed ? new Date().toISOString() : old.filterChanged ?? null,
+  rates: prices.rates, limitsInChaos: LIMITS, itemsPriced: priced,
+  lastMoves: moved.length ? moved : old.lastMoves ?? [], notInFilter: skipped, tiers,
+};
+writeFileSync(path.join(DIR, 'filter-status.json'), JSON.stringify(status, null, 1), 'utf8');
+console.log(`${changed ? 'filter updated' : 'filter unchanged'}: ${priced} prices, ${moved.length} moved`);
