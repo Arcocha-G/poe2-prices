@@ -4,7 +4,7 @@ Hourly Path of Exile 2 currency exchange prices, and a stock-style panel to read
 
 - `prices.json`, on the `gh-pages` branch, holds every price. `history.json` holds the last 7 days by the hour.
 - `overlay/` holds the floor price overlay for the game.
-- `.github/workflows/prices.yml` runs every hour: it fetches prices, builds the panel and publishes both.
+- `.github/workflows/prices.yml` runs every hour: it fetches prices, builds the panel and publishes both. Each run starts the next one after the wait timer of the `hourly` environment (57 minutes).
 
 Prices come from [poe.ninja](https://poe.ninja/poe2/economy). Fan-made, not affiliated with Grinding Gear Games or poe.ninja.
 

@@ -53,7 +53,7 @@ jobs:
       - name: Start the next update
         run: |
           started=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
-          if [ $(( $(date +%s) - $(date -d "$started" +%s) )) -lt 60 ]; then
+          if [ $(( $(date +%s) - $(date -d "$started" +%s) )) -lt 1200 ]; then
             echo "::error::The wait timer is missing, so the next run was not started"; exit 1
           fi
           for wait in 10 30 60 120 0; do gh workflow run prices.yml --ref main && exit 0; sleep $wait; done; exit 1
