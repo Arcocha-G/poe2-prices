@@ -21,7 +21,7 @@ const NAMES = { S: 'always grab', A: 'worth a stop', B: 'decent', C: 'minor', D:
 // Only cheap support gems stay small. Single splinters keep NeverSink's own looks, which grow with the stack.
 const MAY_BE_SMALL = new Set(['LineageSupportGems']);
 
-// Everything that goes in the Currency stash tab (Arcocha wants all of it visible, cheap or not). None of it ever looks
+// Everything that goes in the Currency stash tab except HIDDEN below (Arcocha wants it visible, cheap or not). None of it ever looks
 // worse than this; when the price lifts one into a tier above, it gets that tier's look instead.
 const USEFUL = {
   orbs: [
@@ -41,13 +41,13 @@ const USEFUL = {
     "Greater Orb of Transmutation", "Lesser Jeweller's Orb", "Orb of Augmentation", "Orb of Transmutation",
     "Regal Shard", "Transmutation Shard",
   ],
-  scroll: ['Scroll of Wisdom'],
 };
+// Never shown, at any stack size (Arcocha, 24 Dec).
+const HIDDEN = ['Scroll of Wisdom'];
 const USEFUL_LOOK = {
   orbs: ['SetFontSize 40', 'SetTextColor 255 225 150 255', 'SetBorderColor 255 225 150 255', 'SetBackgroundColor 60 45 10 255',
     'MinimapIcon 2 White Circle'],
   common: ['SetFontSize 37', 'SetTextColor 255 225 150 255', 'SetBorderColor 150 125 70 255', 'SetBackgroundColor 35 28 8 255'],
-  scroll: ['SetFontSize 34', 'SetTextColor 255 225 150 255', 'SetBorderColor 110 92 50 255', 'SetBackgroundColor 20 20 0 230'],
 };
 
 const LOOK = {
@@ -106,7 +106,7 @@ let priced = 0;
 const put = (group, key, name) => (group[key] ??= new Set()).add(name);
 for (const i of prices.items) {
   if (i.kind !== 'exchange' || i.name === 'Verisium') continue; // Verisium only matters in big stacks; NeverSink has rules for those
-  if (!(i.chaos > 0) || !traded(i)) continue;
+  if (!(i.chaos > 0) || !traded(i) || HIDDEN.includes(i.base)) continue;
   const isGem = i.level != null; // gem rules match part of the name, the way NeverSink's own do
   if (!isGem && !known.has(i.base)) { skipped.push(i.name); continue; }
   const tier = tierOf(i.chaos);
@@ -150,7 +150,7 @@ for (const [base, names] of Object.entries(uniques)) {
 const ranked = new Set(Object.values(uniqueTiers).flat());
 
 const from = (t) => (t === 'D' ? `under ${LIMITS.C} chaos` : `${LIMITS[t]}+ chaos`);
-let rules = '';
+let rules = block('never shown', [`BaseType == ${list(HIDDEN)}`], ['SetFontSize 18', 'DisableDropSound True']).replace('Show', 'Hide');
 const uniqueBlock = (tier, note, look) => (uniqueTiers[tier].length
   ? block(`uniques: ${note}`, ['Rarity Unique', `BaseType == ${list(uniqueTiers[tier])}`], look) : '');
 rules += uniqueBlock('S', `every unique on this base sells for ${LIMITS.S}+ chaos`, LOOK.S);
@@ -163,7 +163,7 @@ const quiet = new Set([...template.matchAll(/^Show # [^\n]*\n(?:\t[^\n]*\n)+/gm)
   .flatMap((b) => [...(b[0].match(/\tBaseType == [^\n]*/)?.[0] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1])));
 const minimum = (names) => names.filter((n) => known.has(n) && (tiers[n] ? tiers[n] === 'D' : quiet.has(n)));
 for (const t of ['S', 'A', 'B', 'C', 'D']) {
-  if (t === 'D') for (const [k, what] of [['orbs', 'currency tab orbs'], ['common', 'currency tab, common orbs and shards'], ['scroll', 'currency tab, scrolls']]) {
+  if (t === 'D') for (const [k, what] of [['orbs', 'currency tab orbs'], ['common', 'currency tab, common orbs and shards']]) {
     const names = minimum(USEFUL[k]);
     if (names.length) rules += block(`${what}: always visible, whatever the price`, [`BaseType == ${list(names)}`], USEFUL_LOOK[k]);
   }
