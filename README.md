@@ -8,4 +8,8 @@ Hourly Path of Exile 2 currency exchange prices, and a stock-style panel to read
 
 Prices come from [poe.ninja](https://poe.ninja/poe2/economy). Fan-made, not affiliated with Grinding Gear Games or poe.ninja.
 
-The overlay download is in [Releases](https://github.com/Arcocha-G/poe2-prices/releases). The panel is at https://arcocha-g.github.io/poe2-prices/.
+Panel: https://arcocha-g.github.io/poe2-prices/
+
+Overlay download: https://arcocha-g.github.io/poe2-prices/FloorPrices.zip (early version, not yet confirmed in the real game; Windows may warn about an unknown publisher, because it is not signed)
+
+This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
