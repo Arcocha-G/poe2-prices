@@ -1036,6 +1036,140 @@ Show # plain bases crafters buy, item level 79+ (FilterBlade economy list, 24 De
 #===============================================================================================================
 # !! Waypoint c3.exotic.state.hightier : "Rare items with Mod Tier" : "ModTierRare"
 
+Show # identify: jewellery, mod tier 4-5
+	Identified False
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Amulets" "Belts" "Rings"
+	AreaLevel >= 65
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 255 255 255
+	SetBackgroundColor 0 240 190 255
+	PlayAlertSound 3 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+Show # identify: caster weapons, mod tier 4-5
+	Identified False
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Sceptres" "Staves" "Wands"
+	AreaLevel >= 65
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 255 255 255
+	SetBackgroundColor 0 240 190 255
+	PlayAlertSound 3 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+Show # identify: best weapon and armour bases, mod tier 4-5
+	Identified False
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	BaseType == "Abyssal Cuirass" "Adherent Cuffs" "Aegis Quarterstaff" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Apostle Leggings" "Arsonist's Trap" "Assassin Garb" "Balanced Longsword" "Barbed Bracers" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Bolting Quarterstaff" "Champion Helm" "Charged Dirk" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Crescent Dagger" "Cryptic Crown" "Cryptic Leggings" "Cultist Gauntlets" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Divine Crown" "Dragonscale Boots" "Drakeskin Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Extravagant Crossbow" "Falconer's Jacket" "Fanatic Bow" "Flanged Mace" "Flying Spear" "Fortified Hammer" "Fortress Sabatons" "Freebooter Cap" "Gemini Bow" "Gemini Crossbow" "Giant Maul" "Gladiatorial Helm" "Gleaming Cuffs" "Golden Targe" "Grand Spear" "Greatsword" "Grinning Mask" "Guardian Bow" "Heavy Trap" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Infernal Crossbow" "Ironwood Greathammer" "Jade Talisman" "Kalguuran Shortsword" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Hammer" "Molten Shortsword" "Obliterator Bow" "Ornate Greaves" "Ornate Knife" "Ornate Longsword" "Paragon Greathelm" "Penetrating Quiver" "Plate Piercer" "Polished Bracers" "Primed Quiver" "Quickslip Shoes" "Razor Quarterstaff" "Ritual Dagger" "Ruination Maul" "Sacred Maul" "Sandsworn Sandals" "Seastorm Mantle" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Slipstrike Vest" "Soaring Mask" "Spectral Kris" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Greatclub" "Tawhoan Tower Shield" "Temple Spear" "Thunder Talisman" "Trapper Hood" "Tyrant Blade" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Wraps" "Vile Robe" "Visceral Quiver" "Volant Quiver" "Voltaic Trap" "Warlock Leggings" "Warlord Cuirass" "Warmonger Bow" "Wolfskin Mantle" "Zenith Vestments"
+	AreaLevel >= 65
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 255 255 255
+	SetBackgroundColor 0 240 190 255
+	PlayAlertSound 3 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+Show # identify: best rings and amulets, mod tier 3
+	Identified False
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	BaseType == "Amethyst Ring" "Biostatic Ring" "Breach Ring" "Gold Amulet" "Gold Ring" "Pearlescent Amulet" "Prismatic Ring" "Solar Amulet" "Stellar Amulet" "Unset Ring" "Vitalic Ring"
+	AreaLevel >= 65
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 255 255 255
+	SetBackgroundColor 0 240 190 255
+	PlayAlertSound 3 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+Show # identify: jewellery, mod tier 3
+	Identified False
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Amulets" "Belts" "Rings"
+	AreaLevel >= 65
+	SetFontSize 40
+	SetTextColor 0 240 190 255
+	SetBorderColor 0 240 190 255
+	SetBackgroundColor 0 75 30 255
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Star
+
+Show # identify: caster weapons, mod tier 3
+	Identified False
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Sceptres" "Staves" "Wands"
+	AreaLevel >= 65
+	SetFontSize 40
+	SetTextColor 0 240 190 255
+	SetBorderColor 0 240 190 255
+	SetBackgroundColor 0 75 30 255
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Star
+
+Show # identify: best weapon and armour bases, mod tier 3
+	Identified False
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	BaseType == "Abyssal Cuirass" "Adherent Cuffs" "Aegis Quarterstaff" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Apostle Leggings" "Arsonist's Trap" "Assassin Garb" "Balanced Longsword" "Barbed Bracers" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Bolting Quarterstaff" "Champion Helm" "Charged Dirk" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Crescent Dagger" "Cryptic Crown" "Cryptic Leggings" "Cultist Gauntlets" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Divine Crown" "Dragonscale Boots" "Drakeskin Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Extravagant Crossbow" "Falconer's Jacket" "Fanatic Bow" "Flanged Mace" "Flying Spear" "Fortified Hammer" "Fortress Sabatons" "Freebooter Cap" "Gemini Bow" "Gemini Crossbow" "Giant Maul" "Gladiatorial Helm" "Gleaming Cuffs" "Golden Targe" "Grand Spear" "Greatsword" "Grinning Mask" "Guardian Bow" "Heavy Trap" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Infernal Crossbow" "Ironwood Greathammer" "Jade Talisman" "Kalguuran Shortsword" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Hammer" "Molten Shortsword" "Obliterator Bow" "Ornate Greaves" "Ornate Knife" "Ornate Longsword" "Paragon Greathelm" "Penetrating Quiver" "Plate Piercer" "Polished Bracers" "Primed Quiver" "Quickslip Shoes" "Razor Quarterstaff" "Ritual Dagger" "Ruination Maul" "Sacred Maul" "Sandsworn Sandals" "Seastorm Mantle" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Slipstrike Vest" "Soaring Mask" "Spectral Kris" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Greatclub" "Tawhoan Tower Shield" "Temple Spear" "Thunder Talisman" "Trapper Hood" "Tyrant Blade" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Wraps" "Vile Robe" "Visceral Quiver" "Volant Quiver" "Voltaic Trap" "Warlock Leggings" "Warlord Cuirass" "Warmonger Bow" "Wolfskin Mantle" "Zenith Vestments"
+	AreaLevel >= 65
+	SetFontSize 40
+	SetTextColor 0 240 190 255
+	SetBorderColor 0 240 190 255
+	SetBackgroundColor 0 75 30 255
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Star
+
+Show # identify: jewellery, item level 82+
+	Identified False
+	ItemLevel >= 82
+	Rarity Rare
+	Class == "Amulets" "Belts" "Rings"
+	AreaLevel >= 65
+	SetFontSize 40
+	SetTextColor 0 240 190 255
+	SetBorderColor 0 240 190 255
+	SetBackgroundColor 0 75 30 255
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Star
+
+Show # identify: caster weapons, item level 82+
+	Identified False
+	ItemLevel >= 82
+	Rarity Rare
+	Class == "Sceptres" "Staves" "Wands"
+	AreaLevel >= 65
+	SetFontSize 40
+	SetTextColor 0 240 190 255
+	SetBorderColor 0 240 190 255
+	SetBackgroundColor 0 75 30 255
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Star
+
+Show # identify: best rings and amulets, item level 75+
+	Identified False
+	ItemLevel >= 75
+	Rarity Rare
+	BaseType == "Amethyst Ring" "Biostatic Ring" "Breach Ring" "Gold Amulet" "Gold Ring" "Pearlescent Amulet" "Prismatic Ring" "Solar Amulet" "Stellar Amulet" "Unset Ring" "Vitalic Ring"
+	AreaLevel >= 65
+	SetFontSize 40
+	SetTextColor 0 240 190 255
+	SetBorderColor 0 240 190 255
+	SetBackgroundColor 0 75 30 255
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Star
+
 Show # %D7 $type->ut->rare $tier->gear5a !exotics_btier
 	UnidentifiedItemTier >= 5
 	Rarity Rare
@@ -2274,6 +2408,39 @@ Show # %D4 $type->rr->jewellery $tier->t3 !gear_jewellery2
 # !! Waypoint c6.rare.t1.all : "Rare Endgame Items - T1 (75ish+ gear), no tier" : "Rares"
 
 # T1 rares
+
+Show # identify: caster weapons, item level 75+
+	Identified False
+	ItemLevel >= 75
+	Rarity Rare
+	Class == "Sceptres" "Staves" "Wands"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 0 240 190 255
+	SetBorderColor 0 120 95 255
+	SetBackgroundColor 20 20 0 255
+
+Show # identify: other belts, item level 75+
+	Identified False
+	ItemLevel >= 75
+	Rarity Rare
+	BaseType == "Linen Belt" "Mail Belt" "Ornate Belt" "Wide Belt"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 0 240 190 255
+	SetBorderColor 0 120 95 255
+	SetBackgroundColor 20 20 0 255
+
+Show # identify: best weapon and armour bases, item level 82+
+	Identified False
+	ItemLevel >= 82
+	Rarity Rare
+	BaseType == "Abyssal Cuirass" "Adherent Cuffs" "Aegis Quarterstaff" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Apostle Leggings" "Arsonist's Trap" "Assassin Garb" "Balanced Longsword" "Barbed Bracers" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Bolting Quarterstaff" "Champion Helm" "Charged Dirk" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Crescent Dagger" "Cryptic Crown" "Cryptic Leggings" "Cultist Gauntlets" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Divine Crown" "Dragonscale Boots" "Drakeskin Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Extravagant Crossbow" "Falconer's Jacket" "Fanatic Bow" "Flanged Mace" "Flying Spear" "Fortified Hammer" "Fortress Sabatons" "Freebooter Cap" "Gemini Bow" "Gemini Crossbow" "Giant Maul" "Gladiatorial Helm" "Gleaming Cuffs" "Golden Targe" "Grand Spear" "Greatsword" "Grinning Mask" "Guardian Bow" "Heavy Trap" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Infernal Crossbow" "Ironwood Greathammer" "Jade Talisman" "Kalguuran Shortsword" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Hammer" "Molten Shortsword" "Obliterator Bow" "Ornate Greaves" "Ornate Knife" "Ornate Longsword" "Paragon Greathelm" "Penetrating Quiver" "Plate Piercer" "Polished Bracers" "Primed Quiver" "Quickslip Shoes" "Razor Quarterstaff" "Ritual Dagger" "Ruination Maul" "Sacred Maul" "Sandsworn Sandals" "Seastorm Mantle" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Slipstrike Vest" "Soaring Mask" "Spectral Kris" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Greatclub" "Tawhoan Tower Shield" "Temple Spear" "Thunder Talisman" "Trapper Hood" "Tyrant Blade" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Wraps" "Vile Robe" "Visceral Quiver" "Volant Quiver" "Voltaic Trap" "Warlock Leggings" "Warlord Cuirass" "Warmonger Bow" "Wolfskin Mantle" "Zenith Vestments"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 0 240 190 255
+	SetBorderColor 0 120 95 255
+	SetBackgroundColor 20 20 0 255
 
 Show # %D5 $type->rr $tier->t1_top !gear_highlightedsize
 	ItemLevel >= 82
@@ -4344,6 +4511,7 @@ Show # %D5 $type->uniques $tier->oversocketuniques2 !uniques_exceptional
 	PlayEffect Purple
 	MinimapIcon 0 Purple Star
 
+#@@LIVE_UNIQUES@@
 Show # $type->uniques $tier->multispecial !uniques_x
 	Rarity Unique
 	BaseType == "Amethyst Ring" "Bloodstone Amulet" "Gold Ring" "Jade Amulet" "Knight Armour" "Ornate Belt" "Sapphire Ring" "Solar Amulet" "Stellar Amulet" "Torment Club"

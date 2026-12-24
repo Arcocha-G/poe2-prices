@@ -10,6 +10,7 @@ import path from 'node:path';
 const DIR = path.resolve(process.argv[2] ?? path.dirname(fileURLToPath(import.meta.url)));
 const OUT = path.resolve(process.argv[3] ?? path.join(DIR, '..', 'Arcocha Money Maker.filter'));
 const MARK = '#@@LIVE_PRICES@@';
+const MARK_UNIQUES = '#@@LIVE_UNIQUES@@';
 
 // Tier limits, in Chaos Orbs. Edit these to be pickier or looser.
 const LIMITS = { S: 8, A: 1, B: 0.4, C: 0.16 }; // anything below C is small and silent
@@ -28,6 +29,14 @@ const LOOK = {
     'MinimapIcon 1 Yellow Circle', 'PlayEffect White Temp'],
   D: ['SetFontSize 32', 'SetTextColor 170 158 130 230', 'SetBorderColor 90 85 70 200', 'SetBackgroundColor 20 20 0 200',
     'DisableDropSound True'],
+};
+// Uniques below the A tier, in NeverSink's own quieter unique looks.
+const UNIQUE_LOOK = {
+  check: ['SetFontSize 42', 'SetTextColor 0 0 0 255', 'SetBorderColor 0 0 0 255', 'SetBackgroundColor 188 96 37 255',
+    'PlayAlertSound 3 150', 'PlayEffect Blue', 'MinimapIcon 1 Blue Star'],
+  B: ['SetFontSize 42', 'SetTextColor 188 96 37 255', 'SetBorderColor 188 96 37 255', 'SetBackgroundColor 53 13 13 255',
+    'PlayEffect Brown Temp', 'MinimapIcon 2 Brown Star'],
+  low: ['SetFontSize 36', 'SetTextColor 188 96 37 255'],
 };
 
 const read = (name) => readFileSync(path.join(DIR, name), 'utf8');
@@ -54,7 +63,7 @@ const template = read('filter-template.txt').replace(/\r/g, '');
 const { exaltedPerChaos, exaltedPerDivine, chaosPerDivine } = prices.rates;
 if (prices.schema !== 1) throw new Error(`unknown price file version ${prices.schema}`);
 if (![exaltedPerChaos, exaltedPerDivine, chaosPerDivine].every((r) => r > 0)) throw new Error('rates are missing');
-if (template.split(MARK).length !== 2) throw new Error('filter-template.txt needs exactly one live price marker');
+for (const m of [MARK, MARK_UNIQUES]) if (template.split(m).length !== 2) throw new Error(`filter-template.txt needs ${m} exactly once`);
 
 // One name the game does not know makes it reject the whole filter, so only names already in NeverSink's filter are used.
 const known = new Set([...template.matchAll(/^#?\tBaseType == [^\n]*/gm)].flatMap((l) => [...l[0].matchAll(/"([^"]+)"/g)].map((m) => m[1])));
@@ -80,27 +89,40 @@ for (const i of prices.items) {
 }
 if (priced < 300) throw new Error(`only ${priced} usable prices, keeping the current filter`);
 
-// Uniques drop unidentified, so only the base is known: use the cheapest and dearest unique on it.
-const bases = {};
+// Uniques drop unidentified, so only the base is known. Rank a base by its cheapest unique, because that is what
+// usually drops; the best one only earns a calmer "check it" look when the usual drop is worth little.
+const uniques = {};
 for (const i of prices.items) {
-  if (i.kind !== 'stash' || !/^Unique(Weapons|Armours|Accessories|Flasks|Charms|Jewels)$/.test(i.category)) continue;
-  if (i.corrupted || !(i.chaos > 0) || !known.has(i.base)) continue;
-  const b = (bases[i.base] ??= { min: Infinity, max: 0 });
-  b.min = Math.min(b.min, i.chaos);
-  if (i.listings >= UNIQUE_LISTINGS) b.max = Math.max(b.max, i.chaos);
+  if (i.kind !== 'stash' || !i.category.startsWith('Unique')) continue;
+  if (!(i.chaos > 0) || !known.has(i.base)) continue;
+  const names = (uniques[i.base] ??= {});
+  const u = (names[i.name] ??= { clean: Infinity, any: Infinity, listings: 0 });
+  u.any = Math.min(u.any, i.chaos);
+  if (!i.corrupted) u.clean = Math.min(u.clean, i.chaos); // corrupted copies only count for uniques that have no others
+  u.listings += i.listings ?? 0;
 }
-const sure = [], maybe = [];
-for (const [base, b] of Object.entries(bases)) {
-  if (b.min >= LIMITS.S && b.max >= LIMITS.S) sure.push(base);
-  else if (b.max >= chaosPerDivine) maybe.push(base);
+const uniqueTiers = { S: [], A: [], check: [], B: [], low: [] };
+for (const [base, names] of Object.entries(uniques)) {
+  const all = Object.values(names).map((u) => ({ chaos: Number.isFinite(u.clean) ? u.clean : u.any, listings: u.listings }));
+  const solid = all.filter((u) => u.listings >= UNIQUE_LISTINGS).map((u) => u.chaos);
+  if (!solid.length) continue; // too few listings: NeverSink's own tier stays
+  const usual = Math.min(...all.map((u) => u.chaos)), best = Math.max(...solid);
+  const tier = usual >= LIMITS.A ? tierOf(usual) : best >= LIMITS.S ? 'check'
+    : usual >= LIMITS.B || best >= LIMITS.A ? 'B' : 'low';
+  uniqueTiers[tier].push(base);
+  tiers[`Unique ${base}`] = tier;
 }
-for (const b of sure) tiers[`Unique ${b}`] = 'S';
-for (const b of maybe) tiers[`Unique ${b}`] = 'A';
+const ranked = new Set(Object.values(uniqueTiers).flat());
 
 const from = (t) => (t === 'D' ? `under ${LIMITS.C} chaos` : `${LIMITS[t]}+ chaos`);
 let rules = '';
-if (sure.length) rules += block('uniques: every unique on this base sells for 8+ chaos', ['Rarity Unique', `BaseType == ${list(sure)}`], LOOK.S);
-if (maybe.length) rules += block('uniques: one unique on this base sells for 1+ divine, check it', ['Rarity Unique', `BaseType == ${list(maybe)}`], LOOK.A);
+const uniqueBlock = (tier, note, look) => (uniqueTiers[tier].length
+  ? block(`uniques: ${note}`, ['Rarity Unique', `BaseType == ${list(uniqueTiers[tier])}`], look) : '');
+rules += uniqueBlock('S', `every unique on this base sells for ${LIMITS.S}+ chaos`, LOOK.S);
+rules += uniqueBlock('A', `every unique on this base sells for ${LIMITS.A}+ chaos`, LOOK.A);
+const uniqueRules = uniqueBlock('check', `usually under ${LIMITS.A} chaos, but one unique on this base sells for ${LIMITS.S}+ chaos`, UNIQUE_LOOK.check)
+  + uniqueBlock('B', `usually ${LIMITS.B}+ chaos, or cheap with one worth ${LIMITS.A}+ chaos`, UNIQUE_LOOK.B)
+  + uniqueBlock('low', `usually under ${LIMITS.B} chaos, none worth ${LIMITS.A}+`, UNIQUE_LOOK.low);
 for (const t of ['S', 'A', 'B', 'C', 'D']) {
   if (single[t]) rules += block(`${from(t)} each: ${NAMES[t]}`, [`BaseType == ${list(single[t])}`], LOOK[t]);
   for (const g of (gems[t] ?? []).sort((a, b) => (a.name < b.name ? -1 : 1))) {
@@ -126,7 +148,17 @@ const header = `#===============================================================
 #===============================================================================================================
 
 `;
-const text = template.replace(MARK + '\n', () => header + rules);
+// NeverSink's fixed loud unique tiers come first in the filter, so take the bases ranked above out of them.
+const base = template.replace(/^Show # [^\n]*\$type->uniques \$tier->(?:t1|t2|multispecialhigh) [^\n]*\n(?:\t[^\n]*\n)+/gm, (b) => {
+  let left = 0;
+  const out = b.replace(/^\tBaseType == (.*)$/m, (_, names) => {
+    const keep = [...names.matchAll(/"([^"]+)"/g)].map((m) => m[1]).filter((n) => !ranked.has(n));
+    left = keep.length;
+    return `\tBaseType == ${list(keep)}`;
+  });
+  return left ? out : '';
+});
+const text = base.replace(MARK + '\n', () => header + rules).replace(MARK_UNIQUES + '\n', () => uniqueRules);
 const compare = (s) => s.replace(/\r/g, '').replace(/^#.*\n/gm, '');
 const changed = !existsSync(OUT) || compare(readFileSync(OUT, 'utf8')) !== compare(text);
 if (changed) writeSafely(OUT, text.replace(/\n/g, '\r\n'));
