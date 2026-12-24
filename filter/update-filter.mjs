@@ -17,6 +17,9 @@ const LIMITS = { S: 8, A: 1, B: 0.4, C: 0.16 }; // anything below C is small and
 const STACKS = [2, 3, 5, 10, 20, 50];
 const UNIQUE_LISTINGS = 5; // ignore unique prices based on fewer listings
 const NAMES = { S: 'always grab', A: 'worth a stop', B: 'decent', C: 'minor', D: 'small and silent' };
+// Cheap items from league mechanics and crafting (splinters, essences, emotions, runes, omens...) still get the minimum look.
+// Only cheap support gems stay small. Single splinters keep NeverSink's own looks, which grow with the stack.
+const MAY_BE_SMALL = new Set(['LineageSupportGems']);
 
 // Everything that goes in the Currency stash tab (Arcocha wants all of it visible, cheap or not). None of it ever looks
 // worse than this; when the price lifts one into a tier above, it gets that tier's look instead.
@@ -98,6 +101,7 @@ for (const m of [MARK, MARK_UNIQUES]) if (template.split(m).length !== 2) throw 
 const known = new Set([...template.matchAll(/^#?\tBaseType == [^\n]*/gm)].flatMap((l) => [...l[0].matchAll(/"([^"]+)"/g)].map((m) => m[1])));
 
 const single = {}, stacks = {}, gems = {}, tiers = {}, skipped = [];
+const inTab = new Set(Object.values(USEFUL).flat()), mechanics = [];
 let priced = 0;
 const put = (group, key, name) => (group[key] ??= new Set()).add(name);
 for (const i of prices.items) {
@@ -109,7 +113,9 @@ for (const i of prices.items) {
   tiers[i.name] = tier;
   priced++;
   if (isGem) { (gems[tier] ??= []).push(i); continue; }
-  put(single, tier, i.base);
+  if (tier === 'D' && !MAY_BE_SMALL.has(i.category)) {
+    if (!inTab.has(i.base) && !i.base.endsWith(' Splinter')) mechanics.push(i.base);
+  } else put(single, tier, i.base);
   for (const up of ['S', 'A']) { // a stack that reaches a higher tier gets that tier's look
     if (LIMITS[up] <= i.chaos) continue;
     const n = STACKS.find((s) => s * i.chaos >= LIMITS[up]);
@@ -152,8 +158,8 @@ rules += uniqueBlock('A', `every unique on this base sells for ${LIMITS.A}+ chao
 const uniqueRules = uniqueBlock('check', `usually under ${LIMITS.A} chaos, but one unique on this base sells for ${LIMITS.S}+ chaos`, UNIQUE_LOOK.check)
   + uniqueBlock('B', `usually ${LIMITS.B}+ chaos, or cheap with one worth ${LIMITS.A}+ chaos`, UNIQUE_LOOK.B)
   + uniqueBlock('low', `usually under ${LIMITS.B} chaos, none worth ${LIMITS.A}+`, UNIQUE_LOOK.low);
-// An orb with too few trades has no live tier; it only needs the minimum look where the template would make it small and silent.
-const quiet = new Set([...template.matchAll(/^Show # [^\n]*\n(?:\t[^\n]*\n)+/gm)].filter((b) => b[0].includes('\tDisableDropSound True'))
+// An orb with too few trades has no live tier; it only needs the minimum look where the template has no better one.
+const quiet = new Set([...template.matchAll(/^Show # [^\n]*\n(?:\t[^\n]*\n)+/gm)].filter((b) => / !minimum\n/.test(b[0]))
   .flatMap((b) => [...(b[0].match(/\tBaseType == [^\n]*/)?.[0] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1])));
 const minimum = (names) => names.filter((n) => known.has(n) && (tiers[n] ? tiers[n] === 'D' : quiet.has(n)));
 for (const t of ['S', 'A', 'B', 'C', 'D']) {
@@ -161,6 +167,7 @@ for (const t of ['S', 'A', 'B', 'C', 'D']) {
     const names = minimum(USEFUL[k]);
     if (names.length) rules += block(`${what}: always visible, whatever the price`, [`BaseType == ${list(names)}`], USEFUL_LOOK[k]);
   }
+  if (t === 'D' && mechanics.length) rules += block('league mechanic and crafting items: always visible, whatever the price', [`BaseType == ${list(new Set(mechanics))}`], USEFUL_LOOK.orbs);
   if (single[t]) rules += block(`${from(t)} each: ${NAMES[t]}`, [`BaseType == ${list(single[t])}`], LOOK[t]);
   for (const g of (gems[t] ?? []).sort((a, b) => (a.name < b.name ? -1 : 1))) {
     // cheap gems stay visible while levelling, where they are used rather than sold
@@ -181,7 +188,7 @@ const header = `#===============================================================
 # Prices: ${prices.source}, ${prices.league}, ${prices.updated}
 # 1 divine = ${chaosPerDivine} chaos = ${exaltedPerDivine} exalted
 # White/red: ${LIMITS.S}+ chaos. Coral with white text: ${LIMITS.A}+ chaos. Coral with black text: ${ex('B')}+ exalted. Orange: ${ex('C')}+ exalted. Small: less.
-# Cream text on dark brown: cheap items for the currency stash tab, always visible.
+# Cream text on dark brown: cheap currency, league mechanic and crafting items, always visible.
 # Made by update-filter.mjs. Changes made here by hand are lost at the next price update.
 #===============================================================================================================
 

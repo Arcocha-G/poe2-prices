@@ -2733,10 +2733,13 @@ Show # %H5 $type->xenotiering $tier->d !xeno_d
 #	PlayEffect Purple Temp
 #	MinimapIcon 2 Grey UpsideDownHouse
 
-Hide # $type->xenotiering $tier->exhide !utility_minimize
+Show # $type->xenotiering $tier->exhide !utility_minimize !minimum
 	BaseType == "Auric Gold" "Bloodvial of Eldra" "Bloodvial of Komaki" "Bloodvial of Rithva" "Bloodvial of Sevira" "Crimson Iron" "Eternal Gold" "Incurable Hide" "Mark of Silas" "Raw Bloodstone" "Sanguar Oil" "Sanguar Resin" "Sanguar Thread" "Sanguine Iron" "Scarlet Hide" "Sovereign Iron" "Undying Hide" "Vermilion Gold"
-	SetFontSize 18
-	SetBackgroundColor 20 20 0 0
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
 Show # $type->legacytemp $tier->any !xeno_a
 	Class == "Augment"
@@ -2858,38 +2861,41 @@ Show # %H6 $type->sockets->general $tier->c !currency_c
 	PlayEffect White
 	MinimapIcon 1 Yellow Circle
 
-Show # %H5 $type->sockets->general $tier->d !currency_d
+Show # %H5 $type->sockets->general $tier->d !currency_d !minimum
 	Class == "Augment"
 	BaseType == "Ancient Rune of Animosity" "Ancient Rune of Blades" "Ancient Rune of Decay" "Ancient Rune of Detonation" "Ancient Rune of Prowess" "Ancient Rune of the Titan" "Greater Adept Rune" "Greater Charging Rune" "Greater Desert Rune" "Greater Glacial Rune" "Greater Iron Rune" "Greater Resolve Rune" "Greater Robust Rune" "Greater Storm Rune" "Rune of Confrontation" "Rune of Vital Flame" "Thane Myrk's Rune of Summer" "Warding Rune of Courage" "Warding Rune of Desperation" "Warding Rune of Hollowing" "Warding Rune of Obsession" "Warding Rune of Protection" "Warding Rune of Stability" "Warding Rune of Symbiosis"
-	SetFontSize 32
-	SetTextColor 170 158 130 230
-	SetBorderColor 90 85 70 200
-	SetBackgroundColor 20 20 0 200
-	DisableDropSound True
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
-Show # %H4 $type->sockets->general $tier->e !currency_e
+Show # %H4 $type->sockets->general $tier->e !currency_e !minimum
 	Class == "Augment"
 	BaseType == "Greater Body Rune" "Greater Inspiration Rune" "Greater Mind Rune" "Greater Rebirth Rune" "Greater Stone Rune"
-	SetFontSize 32
-	SetTextColor 170 158 130 230
-	SetBorderColor 90 85 70 200
-	SetBackgroundColor 20 20 0 200
-	DisableDropSound True
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
-Show # %H3 $type->sockets->general $tier->supplylow !currency_supply2
+Show # %H3 $type->sockets->general $tier->supplylow !currency_supply2 !minimum
 	Class == "Augment"
 	BaseType == "Adept Rune" "Body Rune" "Charging Rune" "Desert Rune" "Glacial Rune" "Inspiration Rune" "Iron Rune" "Lesser Adept Rune" "Lesser Body Rune" "Lesser Charging Rune" "Lesser Desert Rune" "Lesser Glacial Rune" "Lesser Inspiration Rune" "Lesser Iron Rune" "Lesser Mind Rune" "Lesser Rebirth Rune" "Lesser Resolve Rune" "Lesser Robust Rune" "Lesser Stone Rune" "Lesser Storm Rune" "Lesser Ward Rune" "Mind Rune" "Rebirth Rune" "Resolve Rune" "Robust Rune" "Stone Rune" "Storm Rune" "Ward Rune"
-	SetFontSize 32
-	SetTextColor 170 158 130 230
-	SetBorderColor 90 85 70 200
-	SetBackgroundColor 20 20 0 200
-	DisableDropSound True
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
-Hide # $type->sockets->general $tier->exhide !utility_minimize
+Show # $type->sockets->general $tier->exhide !utility_minimize !minimum
 	Class == "Augment"
 	BaseType == "Ancient Rune of Animosity" "Ancient Rune of Blades" "Ancient Rune of Control" "Ancient Rune of Decay" "Ancient Rune of Detonation" "Ancient Rune of Discovery" "Ancient Rune of Dueling" "Ancient Rune of Extraction" "Ancient Rune of Mechanism" "Ancient Rune of Prowess" "Ancient Rune of Retaliation" "Ancient Rune of Shattering" "Ancient Rune of Splinters" "Ancient Rune of the Horde" "Ancient Rune of the Titan" "Ancient Rune of Witchcraft" "Atmohua's Soul Core of Retreat" "Bear Idol" "Boar Idol" "Body Rune" "Breath of Aldur" "Cat Idol" "Cholotl's Soul Core of War" "Citaqualotl's Soul Core of Foulness" "Courtesan Mannan's Rune of Cruelty" "Craiceann's Rune of Recovery" "Emergent Instinct" "Farrul's Rune of Grace" "Farrul's Rune of the Hunt" "Fenumus' Rune of Agony" "Fenumus' Rune of Draining" "Fenumus' Rune of Spinning" "Greater Body Rune" "Greater Inspiration Rune" "Greater Mind Rune" "Greater Rebirth Rune" "Greater Stone Rune" "Greater Ward Rune" "Hayoxi's Soul Core of Heatproofing" "Idol of Alira" "Idol of Grold" "Idol of Kraityn" "Idol of Oak" "Idol of Silk" "Idol of the Martyr" "Idol of the Pharisee" "Idol of Yeena" "Inspiration Rune" "Ire of Aldur" "Jiquani's Soul Core of Automation" "Jiquani's Soul Core of Rallying" "Jiquani's Soul Core of Targeting" "Jiquani's Soul Core of Thundering" "Lady Hestra's Rune of Winter" "Lesser Body Rune" "Lesser Inspiration Rune" "Lesser Mind Rune" "Lesser Rebirth Rune" "Lesser Stone Rune" "Mind Rune" "Owl Idol" "Ox Idol" "Panther Idol" "Passion of Aldur" "Primate Idol" "Rebirth Rune" "Rune of Accumulation" "Rune of Confrontation" "Rune of Consistency" "Rune of Culmination" "Rune of Liberation" "Rune of the Blossom" "Rune of the Hunt" "Rune of the Prism" "Rune of Vital Flame" "Rune of Vitality" "Saqawal's Rune of Erosion" "Saqawal's Rune of Memory" "Snake Idol" "Stag Idol" "Stoat Idol" "Stone Rune" "Thane Girt's Rune of Wildness" "Thane Grannell's Rune of Mastery" "Thane Leld's Rune of Spring" "Thane Myrk's Rune of Summer" "The Greatwolf's Rune of Claws" "The Greatwolf's Rune of Willpower" "Thrud's Might" "Topotante's Soul Core of Dampening" "Uromoti's Soul Core of Attenuation" "Warding Rune of Annihilation" "Warding Rune of Armature" "Warding Rune of Bodyguards" "Warding Rune of Courage" "Warding Rune of Desperation" "Warding Rune of Disintegration" "Warding Rune of Equinox" "Warding Rune of Glancing" "Warding Rune of Heart" "Warding Rune of Hollowing" "Warding Rune of Nourishment" "Warding Rune of Obsession" "Warding Rune of Protection" "Warding Rune of Reinforcement" "Warding Rune of Salvaging" "Warding Rune of Stability" "Warding Rune of Symbiosis" "Wolf Idol" "Xipocado's Soul Core of Dominion" "Zalatl's Soul Core of Insulation"
-	SetFontSize 18
-	SetBackgroundColor 20 20 0 0
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
 Show # $type->sockets->general $tier->restex !utility_unknownitem
 	Class == "Augment"
@@ -2954,11 +2960,14 @@ Show # %H6 $type->specialcurrency->wombgifts $tier->c !currency_c
 #	PlayEffect White
 #	MinimapIcon 2 White Circle
 
-Hide # $type->specialcurrency->wombgifts $tier->exhide !utility_minimize
+Show # $type->specialcurrency->wombgifts $tier->exhide !utility_minimize !minimum
 	Class == "Wombgifts"
 	BaseType == "Banded Wombgift" "Lavish Wombgift" "Ornate Wombgift" "Revelatory Wombgift" "Signet Wombgift"
-	SetFontSize 18
-	SetBackgroundColor 20 20 0 0
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
 Show # $type->specialcurrency->wombgifts $tier->restex !utility_unknownitem
 	Class == "Wombgifts"
@@ -3966,47 +3975,50 @@ Show # %H6 $type->currency $tier->c !currency_c
 	PlayEffect White
 	MinimapIcon 1 Yellow Circle
 
-Show # %H5 $type->currency $tier->d !currency_d
+Show # %H5 $type->currency $tier->d !currency_d !minimum
 	Class == "Incubators" "Stackable Currency"
 	BaseType == "Artificer's Orb" "Greater Orb of Augmentation" "Greater Orb of Transmutation" "Medved's Crest of the Circle" "Regal Orb" "Thaumaturgic Flux (Level 12)" "Thaumaturgic Flux (Level 16)" "Thaumaturgic Flux (Level 18)" "Vaal Arcanist's Infuser" "Vaal Siphoner" "Vorana's Crest of the Scythe"
-	SetFontSize 32
-	SetTextColor 170 158 130 230
-	SetBorderColor 90 85 70 200
-	SetBackgroundColor 20 20 0 200
-	DisableDropSound True
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
-Show # %H3 $type->currency $tier->e !currency_e
+Show # %H3 $type->currency $tier->e !currency_e !minimum
 	Class == "Incubators" "Stackable Currency"
 	BaseType == "Lesser Jeweller's Orb" "Orb of Transmutation"
-	SetFontSize 32
-	SetTextColor 170 158 130 230
-	SetBorderColor 90 85 70 200
-	SetBackgroundColor 20 20 0 200
-	DisableDropSound True
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
-Show # %H3 $type->currency $tier->supplymagic !currency_supply2
+Show # %H3 $type->currency $tier->supplymagic !currency_supply2 !minimum
 	Class == "Incubators" "Stackable Currency"
 	BaseType == "Orb of Augmentation"
-	SetFontSize 32
-	SetTextColor 170 158 130 230
-	SetBorderColor 90 85 70 200
-	SetBackgroundColor 20 20 0 200
-	DisableDropSound True
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
-Show # %H1 $type->currency $tier->supplieslow !currency_supply4
+Show # %H1 $type->currency $tier->supplieslow !currency_supply4 !minimum
 	Class == "Incubators" "Stackable Currency"
 	BaseType == "Alchemy Shard" "Artificer's Shard" "Regal Shard" "Scroll of Wisdom" "Transmutation Shard"
-	SetFontSize 32
-	SetTextColor 170 158 130 230
-	SetBorderColor 90 85 70 200
-	SetBackgroundColor 20 20 0 200
-	DisableDropSound True
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
-Hide # $type->currency $tier->exhide !utility_minimize
+Show # $type->currency $tier->exhide !utility_minimize !minimum
 	Class == "Incubators" "Stackable Currency"
 	BaseType == "Adaptive Alloy" "Alchemy Shard" "Arcanist's Etcher" "Armourer's Scrap" "Artificer's Orb" "Artificer's Shard" "Blacksmith's Whetstone" "Chance Shard" "Chaos Orb" "Crackling Flux" "Cyclonic Alloy" "Exalted Orb" "Exceptional Verisium" "Expansive Alloy" "Gemcutter's Prism" "Glassblower's Bauble" "Gnawed Collarbone" "Gnawed Jawbone" "Gnawed Rib" "Greater Exalted Orb" "Greater Jeweller's Orb" "Greater Orb of Augmentation" "Greater Orb of Transmutation" "Greater Regal Orb" "Lesser Jeweller's Orb" "Medved's Crest of the Circle" "Mystic Alloy" "Orb of Alchemy" "Orb of Augmentation" "Orb of Transmutation" "Preserved Jawbone" "Preserved Rib" "Prismatic Alloy" "Protective Alloy" "Regal Orb" "Regal Shard" "Revered Starlit Ore" "Scroll of Wisdom" "Starlit Ore" "Swift Alloy" "Thaumaturgic Flux (Level 1)" "Thaumaturgic Flux (Level 10)" "Thaumaturgic Flux (Level 11)" "Thaumaturgic Flux (Level 12)" "Thaumaturgic Flux (Level 13)" "Thaumaturgic Flux (Level 14)" "Thaumaturgic Flux (Level 15)" "Thaumaturgic Flux (Level 16)" "Thaumaturgic Flux (Level 17)" "Thaumaturgic Flux (Level 18)" "Thaumaturgic Flux (Level 19)" "Thaumaturgic Flux (Level 2)" "Thaumaturgic Flux (Level 3)" "Thaumaturgic Flux (Level 4)" "Thaumaturgic Flux (Level 5)" "Thaumaturgic Flux (Level 6)" "Thaumaturgic Flux (Level 7)" "Thaumaturgic Flux (Level 8)" "Thaumaturgic Flux (Level 9)" "Transmutation Shard" "Uhtred's Crest of the Chalice" "Vaal Arcanist's Infuser" "Vaal Orb" "Vaal Siphoner" "Venerable Starlit Ore" "Veridical Starlit Ore" "Vorana's Crest of the Scythe" "Yaomac's Orb of Sacrifice" "Yugul's Orb of Sacrifice"
-	SetFontSize 18
-	SetBackgroundColor 20 20 0 0
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
 #===============================================================================================================
 # [[2700]] Currency - SPECIAL
@@ -4079,11 +4091,14 @@ Show # %H5 $type->currency->emotions $tier->d !currency_d
 #	PlayEffect White Temp
 #	MinimapIcon 2 Grey Circle
 
-Hide # $type->currency->emotions $tier->exhide !utility_minimize
+Show # $type->currency->emotions $tier->exhide !utility_minimize !minimum
 	Class == "Stackable Currency"
 	BaseType == "Ancient Diluted Liquid Greed" "Ancient Diluted Liquid Guilt" "Ancient Diluted Liquid Ire" "Ancient Liquid Disgust" "Ancient Liquid Envy" "Ancient Liquid Paranoia" "Diluted Liquid Greed" "Diluted Liquid Guilt" "Diluted Liquid Ire" "Liquid Envy" "Liquid Paranoia"
-	SetFontSize 18
-	SetBackgroundColor 20 20 0 0
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
 Show # $type->currency->emotions $tier->restex !utility_unknownitem
 	Class == "Stackable Currency"
@@ -4162,11 +4177,14 @@ Show # %H6 $type->currency->catalysts $tier->c !currency_c
 #	PlayEffect White Temp
 #	MinimapIcon 2 Grey Circle
 
-Hide # $type->currency->catalysts $tier->exhide !utility_minimize
+Show # $type->currency->catalysts $tier->exhide !utility_minimize !minimum
 	Class == "Stackable Currency"
 	BaseType == "Adaptive Catalyst" "Carapace Catalyst" "Chayula's Catalyst" "Flesh Catalyst" "Necrotic Catalyst" "Neural Catalyst" "Refined Adaptive Catalyst" "Refined Flesh Catalyst" "Refined Neural Catalyst" "Refined Uul-Netol's Catalyst" "Skittering Catalyst" "Uul-Netol's Catalyst"
-	SetFontSize 18
-	SetBackgroundColor 20 20 0 0
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
 Show # $type->currency->catalysts $tier->restex !utility_unknownitem
 	Class == "Stackable Currency"
@@ -4226,29 +4244,32 @@ Show # %H6 $type->currency->essence $tier->c !currency_c
 	PlayEffect White
 	MinimapIcon 1 Yellow Circle
 
-Show # %H5 $type->currency->essence $tier->d !currency_d
+Show # %H5 $type->currency->essence $tier->d !currency_d !minimum
 	Class == "Stackable Currency"
 	BaseType == "Essence of Alacrity" "Essence of Battle" "Essence of Command" "Essence of Electricity" "Essence of Flames" "Essence of Grounding" "Essence of Haste" "Essence of Ice" "Essence of Insulation" "Essence of Ruin" "Essence of Sorcery" "Essence of the Body" "Essence of the Infinite" "Essence of the Mind" "Greater Essence of Alacrity" "Greater Essence of Electricity" "Greater Essence of Enhancement" "Greater Essence of Flames" "Greater Essence of Ice" "Greater Essence of Seeking" "Greater Essence of Sorcery" "Greater Essence of the Body" "Greater Essence of the Infinite" "Lesser Essence of Abrasion" "Lesser Essence of Alacrity" "Lesser Essence of Battle" "Lesser Essence of Command" "Lesser Essence of Electricity" "Lesser Essence of Enhancement" "Lesser Essence of Flames" "Lesser Essence of Grounding" "Lesser Essence of Haste" "Lesser Essence of Ice" "Lesser Essence of Insulation" "Lesser Essence of Opulence" "Lesser Essence of Ruin" "Lesser Essence of Seeking" "Lesser Essence of Sorcery" "Lesser Essence of Thawing" "Lesser Essence of the Body" "Lesser Essence of the Infinite" "Lesser Essence of the Mind" "Perfect Essence of Alacrity" "Perfect Essence of Insulation" "Perfect Essence of the Body"
-	SetFontSize 32
-	SetTextColor 170 158 130 230
-	SetBorderColor 90 85 70 200
-	SetBackgroundColor 20 20 0 200
-	DisableDropSound True
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
-Show # %H4 $type->currency->essence $tier->e !currency_e
+Show # %H4 $type->currency->essence $tier->e !currency_e !minimum
 	Class == "Stackable Currency"
 	BaseType == "Greater Essence of Battle" "Greater Essence of the Mind"
-	SetFontSize 32
-	SetTextColor 170 158 130 230
-	SetBorderColor 90 85 70 200
-	SetBackgroundColor 20 20 0 200
-	DisableDropSound True
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
-Hide # $type->currency->essence $tier->exhide !utility_minimize
+Show # $type->currency->essence $tier->exhide !utility_minimize !minimum
 	Class == "Stackable Currency"
 	BaseType == "Essence of Alacrity" "Essence of Battle" "Essence of Command" "Essence of Delirium" "Essence of Electricity" "Essence of Enhancement" "Essence of Flames" "Essence of Grounding" "Essence of Haste" "Essence of Ice" "Essence of Insulation" "Essence of Ruin" "Essence of Seeking" "Essence of Sorcery" "Essence of Thawing" "Essence of the Abyss" "Essence of the Body" "Essence of the Infinite" "Essence of the Mind" "Greater Essence of Abrasion" "Greater Essence of Alacrity" "Greater Essence of Battle" "Greater Essence of Command" "Greater Essence of Electricity" "Greater Essence of Enhancement" "Greater Essence of Flames" "Greater Essence of Grounding" "Greater Essence of Haste" "Greater Essence of Ice" "Greater Essence of Insulation" "Greater Essence of Ruin" "Greater Essence of Seeking" "Greater Essence of Sorcery" "Greater Essence of Thawing" "Greater Essence of the Body" "Greater Essence of the Infinite" "Greater Essence of the Mind" "Lesser Essence of Abrasion" "Lesser Essence of Alacrity" "Lesser Essence of Battle" "Lesser Essence of Command" "Lesser Essence of Electricity" "Lesser Essence of Enhancement" "Lesser Essence of Flames" "Lesser Essence of Grounding" "Lesser Essence of Haste" "Lesser Essence of Ice" "Lesser Essence of Insulation" "Lesser Essence of Opulence" "Lesser Essence of Ruin" "Lesser Essence of Seeking" "Lesser Essence of Sorcery" "Lesser Essence of Thawing" "Lesser Essence of the Body" "Lesser Essence of the Infinite" "Lesser Essence of the Mind" "Perfect Essence of Abrasion" "Perfect Essence of Alacrity" "Perfect Essence of Command" "Perfect Essence of Electricity" "Perfect Essence of Enhancement" "Perfect Essence of Flames" "Perfect Essence of Grounding" "Perfect Essence of Ice" "Perfect Essence of Insulation" "Perfect Essence of Opulence" "Perfect Essence of Ruin" "Perfect Essence of Seeking" "Perfect Essence of Sorcery" "Perfect Essence of Thawing" "Perfect Essence of the Body" "Perfect Essence of the Infinite" "Perfect Essence of the Mind"
-	SetFontSize 18
-	SetBackgroundColor 20 20 0 0
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
 Show # $type->currency->essence $tier->restex !utility_unknownitem
 	Class == "Stackable Currency"
@@ -4329,11 +4350,14 @@ Show # %H5 $type->currency->omen $tier->d !currency_d
 #	PlayEffect White Temp
 #	MinimapIcon 2 Grey Circle
 
-Hide # $type->currency->omen $tier->exhide !utility_minimize
+Show # $type->currency->omen $tier->exhide !utility_minimize !minimum
 	Class == "Omen"
 	BaseType == "Omen of Answered Prayers" "Omen of Bartering" "Omen of Dextral Exaltation" "Omen of Gambling" "Omen of Greater Exaltation" "Omen of Putrefaction" "Omen of Refreshment" "Omen of Reinforcements" "Omen of Resurgence" "Omen of the Ancients" "Omen of the Blackblooded" "Omen of the Liege" "Omen of the Sovereign"
-	SetFontSize 18
-	SetBackgroundColor 20 20 0 0
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
 Show # $type->currency->omen $tier->restex !utility_unknownitem
 	Class == "Omen"
@@ -4739,10 +4763,13 @@ Show # $type->fragments->generic $tier->b !fragments_b
 #	PlayEffect Purple Temp
 #	MinimapIcon 2 Grey Hexagon
 
-Hide # $type->fragments->generic $tier->exhide !utility_minimize
+Show # $type->fragments->generic $tier->exhide !utility_minimize !minimum
 	BaseType == "Breach Tablet" "Call of the Shadows" "Expedition Tablet" "Overseer Tablet" "Sacred Bloom" "Temple Tablet"
-	SetFontSize 18
-	SetBackgroundColor 20 20 0 0
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
 Show # $type->fragments->generic $tier->restex !utility_unknownitem
 	Class "Map Fragments" "Tablet"
@@ -4800,13 +4827,13 @@ Show # %HS3 $type->miscmapitemsextra $tier->trialkeysanctum2 !fragments_fragdmut
 	SetBorderColor 200 75 200 255
 	SetBackgroundColor 50 0 75
 
-Show # %H2 $type->miscmapitemsextra $tier->trialkeysanctum1 !fragments_fragdmuted
+Show # %H2 $type->miscmapitemsextra $tier->trialkeysanctum1 !fragments_fragdmuted !minimum
 	BaseType == "Djinn Barya"
-	SetFontSize 32
-	SetTextColor 170 158 130 230
-	SetBorderColor 90 85 70 200
-	SetBackgroundColor 20 20 0 200
-	DisableDropSound True
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
 Show # %HS5 $type->miscmapitemsextra $tier->trialspecial !fragments_c
 	BaseType == "Test of Cunning Barya" "Test of Strength Barya" "Test of Time Barya" "Test of Will Barya"
@@ -4840,13 +4867,13 @@ Show # %H4 $type->miscmapitemsextra $tier->trialkeyultimatumhigh !fragments_c
 	PlayEffect Purple Temp
 	MinimapIcon 1 White Hexagon
 
-Show # %HS2 $type->miscmapitemsextra $tier->trialkeyultimatumlow !fragments_fragdmuted
+Show # %HS2 $type->miscmapitemsextra $tier->trialkeyultimatumlow !fragments_fragdmuted !minimum
 	BaseType == "Inscribed Ultimatum"
-	SetFontSize 32
-	SetTextColor 170 158 130 230
-	SetBorderColor 90 85 70 200
-	SetBackgroundColor 20 20 0 200
-	DisableDropSound True
+	SetFontSize 40
+	SetTextColor 255 225 150 255
+	SetBorderColor 255 225 150 255
+	SetBackgroundColor 60 45 10 255
+	MinimapIcon 2 White Circle
 
 Show # $type->miscmapitemsextra $tier->relickeyssafe !apex_stier
 	Class == "Vault Keys"
