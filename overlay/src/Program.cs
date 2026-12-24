@@ -26,7 +26,7 @@ namespace FloorPrices
         public string hotkey = "F4";
         public double minExalted = 5;
         public double showSeconds = 8;
-        public string priceSource = "";
+        public string priceSource = "https://raw.githubusercontent.com/Arcocha-G/poe2-prices/gh-pages/prices.json";
         public string startsWith = "PoE Overlay II";
 
         public static string Folder { get { return AppDomain.CurrentDomain.BaseDirectory; } }

@@ -23,7 +23,8 @@ SETTINGS (tray icon > Settings, then Restart)
   hotkey        "F4", "Ctrl+D", "Shift+F2" ...
   minExalted    hide items worth less than this many exalted
   showSeconds   how long the tags stay
-  priceSource   a prices.json file or an https:// address. Empty: the prices.json beside the program.
+  priceSource   an https:// address or a prices.json file. Normally the online list, which is updated about
+                every hour. Without a connection it uses the last list it downloaded, or the one in this folder.
   startsWith    the program it waits for
 
 NEEDS
@@ -38,4 +39,4 @@ the game no input. GGG's rule is that tools may read the screen only once per ma
 https://www.pathofexile.com/developer/docs
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
-Prices come from poe.ninja.
+Prices come from poe.ninja, through https://github.com/Arcocha-G/poe2-prices

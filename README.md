@@ -7,3 +7,5 @@ Hourly Path of Exile 2 currency exchange prices, and a stock-style panel to read
 - `.github/workflows/prices.yml` runs every hour: it fetches prices, builds the panel and publishes both.
 
 Prices come from [poe.ninja](https://poe.ninja/poe2/economy). Fan-made, not affiliated with Grinding Gear Games or poe.ninja.
+
+The overlay download is in [Releases](https://github.com/Arcocha-G/poe2-prices/releases). The panel is at https://arcocha-g.github.io/poe2-prices/.
