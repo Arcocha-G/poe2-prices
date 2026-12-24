@@ -18,6 +18,35 @@ const STACKS = [2, 3, 5, 10, 20, 50];
 const UNIQUE_LISTINGS = 5; // ignore unique prices based on fewer listings
 const NAMES = { S: 'always grab', A: 'worth a stop', B: 'decent', C: 'minor', D: 'small and silent' };
 
+// Everything that goes in the Currency stash tab (Arcocha wants all of it visible, cheap or not). None of it ever looks
+// worse than this; when the price lifts one into a tier above, it gets that tier's look instead.
+const USEFUL = {
+  orbs: [
+    "Ancient Infuser", "Arcanist's Etcher", "Architect's Orb", "Armourer's Scrap", "Artificer's Orb",
+    "Blacksmith's Whetstone", "Chaos Orb", "Core Destabiliser", "Cryptic Key", "Crystallised Corruption",
+    "Divine Orb", "Exalted Orb", "Fracturing Orb", "Gemcutter's Prism", "Glassblower's Bauble", "Greater Chaos Orb",
+    "Greater Exalted Orb", "Greater Jeweller's Orb", "Greater Regal Orb", "Hinekora's Lock",
+    "Kamasa's Orb of Sacrifice", "Kopec's Orb of Sacrifice", "Mirror of Kalandra", "Orb of Alchemy",
+    "Orb of Annulment", "Orb of Chance", "Orb of Extraction", "Perfect Chaos Orb", "Perfect Exalted Orb",
+    "Perfect Jeweller's Orb", "Perfect Orb of Augmentation", "Perfect Orb of Transmutation", "Perfect Regal Orb",
+    "Regal Orb", "Vaal Arcanist's Infuser", "Vaal Armourer's Infuser", "Vaal Blacksmith's Infuser",
+    "Vaal Catalysing Infuser", "Vaal Cultivation Orb", "Vaal Orb", "Vaal Siphoner", "Yaomac's Orb of Sacrifice",
+    "Yugul's Orb of Sacrifice",
+  ],
+  common: [
+    "Alchemy Shard", "Artificer's Shard", "Chance Shard", "Greater Orb of Augmentation",
+    "Greater Orb of Transmutation", "Lesser Jeweller's Orb", "Orb of Augmentation", "Orb of Transmutation",
+    "Regal Shard", "Transmutation Shard",
+  ],
+  scroll: ['Scroll of Wisdom'],
+};
+const USEFUL_LOOK = {
+  orbs: ['SetFontSize 40', 'SetTextColor 255 225 150 255', 'SetBorderColor 255 225 150 255', 'SetBackgroundColor 60 45 10 255',
+    'MinimapIcon 2 White Circle'],
+  common: ['SetFontSize 37', 'SetTextColor 255 225 150 255', 'SetBorderColor 150 125 70 255', 'SetBackgroundColor 35 28 8 255'],
+  scroll: ['SetFontSize 34', 'SetTextColor 255 225 150 255', 'SetBorderColor 110 92 50 255', 'SetBackgroundColor 20 20 0 230'],
+};
+
 const LOOK = {
   S: ['SetFontSize 45', 'SetTextColor 255 0 0 255', 'SetBorderColor 255 0 0 255', 'SetBackgroundColor 255 255 255 255',
     'PlayAlertSound 6 300', 'PlayEffect Red', 'MinimapIcon 0 Red Star'],
@@ -123,7 +152,15 @@ rules += uniqueBlock('A', `every unique on this base sells for ${LIMITS.A}+ chao
 const uniqueRules = uniqueBlock('check', `usually under ${LIMITS.A} chaos, but one unique on this base sells for ${LIMITS.S}+ chaos`, UNIQUE_LOOK.check)
   + uniqueBlock('B', `usually ${LIMITS.B}+ chaos, or cheap with one worth ${LIMITS.A}+ chaos`, UNIQUE_LOOK.B)
   + uniqueBlock('low', `usually under ${LIMITS.B} chaos, none worth ${LIMITS.A}+`, UNIQUE_LOOK.low);
+// An orb with too few trades has no live tier; it only needs the minimum look where the template would make it small and silent.
+const quiet = new Set([...template.matchAll(/^Show # [^\n]*\n(?:\t[^\n]*\n)+/gm)].filter((b) => b[0].includes('\tDisableDropSound True'))
+  .flatMap((b) => [...(b[0].match(/\tBaseType == [^\n]*/)?.[0] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1])));
+const minimum = (names) => names.filter((n) => known.has(n) && (tiers[n] ? tiers[n] === 'D' : quiet.has(n)));
 for (const t of ['S', 'A', 'B', 'C', 'D']) {
+  if (t === 'D') for (const [k, what] of [['orbs', 'currency tab orbs'], ['common', 'currency tab, common orbs and shards'], ['scroll', 'currency tab, scrolls']]) {
+    const names = minimum(USEFUL[k]);
+    if (names.length) rules += block(`${what}: always visible, whatever the price`, [`BaseType == ${list(names)}`], USEFUL_LOOK[k]);
+  }
   if (single[t]) rules += block(`${from(t)} each: ${NAMES[t]}`, [`BaseType == ${list(single[t])}`], LOOK[t]);
   for (const g of (gems[t] ?? []).sort((a, b) => (a.name < b.name ? -1 : 1))) {
     // cheap gems stay visible while levelling, where they are used rather than sold
@@ -144,6 +181,7 @@ const header = `#===============================================================
 # Prices: ${prices.source}, ${prices.league}, ${prices.updated}
 # 1 divine = ${chaosPerDivine} chaos = ${exaltedPerDivine} exalted
 # White/red: ${LIMITS.S}+ chaos. Coral with white text: ${LIMITS.A}+ chaos. Coral with black text: ${ex('B')}+ exalted. Orange: ${ex('C')}+ exalted. Small: less.
+# Cream text on dark brown: cheap items for the currency stash tab, always visible.
 # Made by update-filter.mjs. Changes made here by hand are lost at the next price update.
 #===============================================================================================================
 
