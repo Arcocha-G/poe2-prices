@@ -1,0 +1,33 @@
+name: Update prices
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: prices
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the last published prices and history
+        run: |
+          mkdir public
+          if git fetch --depth 1 origin gh-pages; then git archive FETCH_HEAD | tar -x -C public; fi
+      - name: Fetch prices
+        run: node update-prices.mjs public || { tail -1 public/update.log; exit 1; }
+      - name: Build the panel
+        run: tail -1 public/update.log && node build-site.mjs public
+      - name: Publish
+        run: |
+          cd public
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Prices $(date -u +%FT%H:%MZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
