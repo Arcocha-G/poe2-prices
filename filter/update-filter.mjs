@@ -21,7 +21,7 @@ const NAMES = { S: 'always grab', A: 'worth a stop', B: 'decent', C: 'minor', D:
 // Only cheap support gems stay small. Single splinters keep NeverSink's own looks, which grow with the stack.
 const MAY_BE_SMALL = new Set(['LineageSupportGems']);
 
-// Everything that goes in the Currency stash tab except HIDDEN below (Arcocha wants it visible, cheap or not). None of it ever looks
+// Everything that goes in the Currency stash tab except HIDDEN below (Arcocha wants it visible, cheap or not). What is shown never looks
 // worse than this; when the price lifts one into a tier above, it gets that tier's look instead.
 const USEFUL = {
   orbs: [
@@ -37,18 +37,23 @@ const USEFUL = {
     "Yugul's Orb of Sacrifice",
   ],
   common: [
-    "Alchemy Shard", "Artificer's Shard", "Chance Shard", "Greater Orb of Augmentation",
+    "Chance Shard", "Greater Orb of Augmentation",
     "Greater Orb of Transmutation", "Lesser Jeweller's Orb", "Orb of Augmentation", "Orb of Transmutation",
-    "Regal Shard", "Transmutation Shard",
   ],
 };
 // Never shown, at any stack size (Arcocha, 24 Dec).
-const HIDDEN = ['Scroll of Wisdom'];
+const HIDDEN = ['Alchemy Shard', "Artificer's Shard", 'Regal Shard', 'Scroll of Wisdom', 'Transmutation Shard'];
+// Currency tab items worth less than this many Exalted Orbs are hidden, unless the whole stack is worth it.
+// These always show, and so does anything whose price is too thinly traded to trust.
+const CURRENCY_MIN_EXALTED = 1;
+const ALWAYS = ['Chance Shard', 'Exalted Orb', 'Regal Orb'];
 const USEFUL_LOOK = {
   orbs: ['SetFontSize 40', 'SetTextColor 255 225 150 255', 'SetBorderColor 255 225 150 255', 'SetBackgroundColor 60 45 10 255',
     'MinimapIcon 2 White Circle'],
   common: ['SetFontSize 37', 'SetTextColor 255 225 150 255', 'SetBorderColor 150 125 70 255', 'SetBackgroundColor 35 28 8 255'],
 };
+
+const HIDE_LOOK = ['SetFontSize 18', 'DisableDropSound True'];
 
 const LOOK = {
   S: ['SetFontSize 45', 'SetTextColor 255 0 0 255', 'SetBorderColor 255 0 0 255', 'SetBackgroundColor 255 255 255 255',
@@ -101,6 +106,7 @@ for (const m of [MARK, MARK_UNIQUES]) if (template.split(m).length !== 2) throw 
 const known = new Set([...template.matchAll(/^#?\tBaseType == [^\n]*/gm)].flatMap((l) => [...l[0].matchAll(/"([^"]+)"/g)].map((m) => m[1])));
 
 const single = {}, stacks = {}, gems = {}, tiers = {}, skipped = [];
+const cheap = {}; // currency tab items under the minimum, by the stack size that reaches it
 const inTab = new Set(Object.values(USEFUL).flat()), mechanics = [];
 let priced = 0;
 const put = (group, key, name) => (group[key] ??= new Set()).add(name);
@@ -109,11 +115,13 @@ for (const i of prices.items) {
   if (!(i.chaos > 0) || !traded(i) || HIDDEN.includes(i.base)) continue;
   const isGem = i.level != null; // gem rules match part of the name, the way NeverSink's own do
   if (!isGem && !known.has(i.base)) { skipped.push(i.name); continue; }
-  const tier = tierOf(i.chaos);
+  const hide = inTab.has(i.base) && !ALWAYS.includes(i.base) && i.exalted < CURRENCY_MIN_EXALTED;
+  const tier = hide ? 'hidden' : tierOf(i.chaos);
   tiers[i.name] = tier;
   priced++;
   if (isGem) { (gems[tier] ??= []).push(i); continue; }
-  if (tier === 'D' && !MAY_BE_SMALL.has(i.category)) {
+  if (hide) put(cheap, Math.ceil(CURRENCY_MIN_EXALTED / i.exalted), i.base);
+  else if (tier === 'D' && !MAY_BE_SMALL.has(i.category)) {
     if (!inTab.has(i.base) && !i.base.endsWith(' Splinter')) mechanics.push(i.base);
   } else put(single, tier, i.base);
   for (const up of ['S', 'A']) { // a stack that reaches a higher tier gets that tier's look
@@ -150,7 +158,7 @@ for (const [base, names] of Object.entries(uniques)) {
 const ranked = new Set(Object.values(uniqueTiers).flat());
 
 const from = (t) => (t === 'D' ? `under ${LIMITS.C} chaos` : `${LIMITS[t]}+ chaos`);
-let rules = block('never shown', [`BaseType == ${list(HIDDEN)}`], ['SetFontSize 18', 'DisableDropSound True']).replace('Show', 'Hide');
+let rules = block('never shown', [`BaseType == ${list(HIDDEN)}`], HIDE_LOOK).replace('Show', 'Hide');
 const uniqueBlock = (tier, note, look) => (uniqueTiers[tier].length
   ? block(`uniques: ${note}`, ['Rarity Unique', `BaseType == ${list(uniqueTiers[tier])}`], look) : '');
 rules += uniqueBlock('S', `every unique on this base sells for ${LIMITS.S}+ chaos`, LOOK.S);
@@ -163,9 +171,16 @@ const quiet = new Set([...template.matchAll(/^Show # [^\n]*\n(?:\t[^\n]*\n)+/gm)
   .flatMap((b) => [...(b[0].match(/\tBaseType == [^\n]*/)?.[0] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1])));
 const minimum = (names) => names.filter((n) => known.has(n) && (tiers[n] ? tiers[n] === 'D' : quiet.has(n)));
 for (const t of ['S', 'A', 'B', 'C', 'D']) {
+  if (t === 'D') {
+    for (const n of Object.keys(cheap).map(Number).sort((a, b) => a - b)) {
+      rules += block(`currency: a stack of ${n}+ is worth ${CURRENCY_MIN_EXALTED}+ exalted`, [`StackSize >= ${n}`, `BaseType == ${list(cheap[n])}`], USEFUL_LOOK.common);
+    }
+    const names = Object.values(cheap).flatMap((c) => [...c]);
+    if (names.length) rules += block(`currency under ${CURRENCY_MIN_EXALTED} exalted: hidden`, [`BaseType == ${list(names)}`], HIDE_LOOK).replace('Show', 'Hide');
+  }
   if (t === 'D') for (const [k, what] of [['orbs', 'currency tab orbs'], ['common', 'currency tab, common orbs and shards']]) {
     const names = minimum(USEFUL[k]);
-    if (names.length) rules += block(`${what}: always visible, whatever the price`, [`BaseType == ${list(names)}`], USEFUL_LOOK[k]);
+    if (names.length) rules += block(`${what}: at least this look`, [`BaseType == ${list(names)}`], USEFUL_LOOK[k]);
   }
   if (t === 'D' && mechanics.length) rules += block('league mechanic and crafting items: always visible, whatever the price', [`BaseType == ${list(new Set(mechanics))}`], USEFUL_LOOK.orbs);
   if (single[t]) rules += block(`${from(t)} each: ${NAMES[t]}`, [`BaseType == ${list(single[t])}`], LOOK[t]);
@@ -188,7 +203,7 @@ const header = `#===============================================================
 # Prices: ${prices.source}, ${prices.league}, ${prices.updated}
 # 1 divine = ${chaosPerDivine} chaos = ${exaltedPerDivine} exalted
 # White/red: ${LIMITS.S}+ chaos. Coral with white text: ${LIMITS.A}+ chaos. Coral with black text: ${ex('B')}+ exalted. Orange: ${ex('C')}+ exalted. Small: less.
-# Cream text on dark brown: cheap currency, league mechanic and crafting items, always visible.
+# Cream text on dark brown: cheaper currency (1+ exalted), and league mechanic and crafting items at any price.
 # Made by update-filter.mjs. Changes made here by hand are lost at the next price update.
 #===============================================================================================================
 
