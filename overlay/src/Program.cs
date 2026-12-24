@@ -272,7 +272,7 @@ namespace FloorPrices
                 double hours = (DateTime.UtcNow - book.Updated).TotalHours;
                 int shown = labels.Count(l => l.Hit.Item.Exalted * l.Hit.Count >= s.minExalted);
                 if (hours > 6) Tags.Note(g, "Prices are " + (hours < 48 ? (int)hours + " hours" : (int)(hours / 24) + " days") + " old", all);
-                else if (shown == 0) Tags.Note(g, "Nothing worth " + Tags.Amount(s.minExalted) + " exalted or more", all);
+                else if (shown == 0) Tags.Note(g, "No listed prices of " + Tags.Amount(s.minExalted) + " exalted or more. Unidentified gear can't be priced from its label.", all);
             }
             return layer;
         }

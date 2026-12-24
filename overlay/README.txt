@@ -17,7 +17,8 @@ WHAT THE TAGS MEAN
   ~38                 few trades, so the price is a rough guess.
   12+                 several versions of this unique exist. This is the cheapest.
 No tag: worth less than the minimum, not on the price list, or the label could not be read.
-Never priced: tablets, unidentified uniques and rares, because the label does not say which one it is.
+Never priced: tablets, and any unidentified gear, because the label does not say what it will turn out to be.
+So no tag does NOT mean worthless: identify good rares and uniques before you judge them.
 
 SETTINGS (tray icon > Settings, then Restart)
   hotkey        "F4", "Ctrl+D", "Shift+F2" ...
