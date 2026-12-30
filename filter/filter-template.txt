@@ -632,6 +632,80 @@ Show # %D6 $type->exoticmods $tier->cm2handed !exotics_identifiedmod
 #===============================================================================================================
 # !! Waypoint c3.rare.decorator.all : "Normal-Rare items - including visual decorators" : "Technical"
 
+Show # starred base: plain or magic, item level 82+
+	Mirrored False
+	Corrupted False
+	ItemLevel >= 82
+	Rarity Normal Magic
+	BaseType == "Assassin Garb" "Chiming Staff" "Chronal Sceptre" "Daggerfoot Shoes" "Drakeskin Boots" "Dueling Wand" "Gold Amulet" "Gold Ring" "Greatsword" "Massive Greathammer" "Massive Mitts" "Polished Bracers" "Secured Wraps" "Sekhema Sandals" "Sirenscale Gloves" "Slipstrike Vest" "Tasalian Greaves" "Vile Robe" "Warlord Cuirass" "Warmonger Bow"
+	AreaLevel >= 65
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 255 255 255
+	SetBackgroundColor 255 200 50 255
+	PlayAlertSound 3 300
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Star
+
+Show # starred base: crafters buy it plain from item level 81
+	Mirrored False
+	Corrupted False
+	ItemLevel >= 81
+	Rarity Normal
+	BaseType == "Gold Amulet" "Gold Ring" "Greatsword" "Tasalian Greaves" "Warmonger Bow"
+	AreaLevel >= 65
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 255 255 255
+	SetBackgroundColor 255 200 50 255
+	PlayAlertSound 3 300
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Star
+
+Show # starred base: crafters buy it plain from item level 79
+	Mirrored False
+	Corrupted False
+	ItemLevel >= 79
+	Rarity Normal
+	BaseType == "Gold Amulet" "Gold Ring"
+	AreaLevel >= 65
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 255 255 255
+	SetBackgroundColor 255 200 50 255
+	PlayAlertSound 3 300
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Star
+
+Show # starred base: magic, mod tier 3+
+	Mirrored False
+	Corrupted False
+	UnidentifiedItemTier >= 3
+	Rarity Magic
+	BaseType == "Assassin Garb" "Chiming Staff" "Chronal Sceptre" "Daggerfoot Shoes" "Drakeskin Boots" "Dueling Wand" "Gold Amulet" "Gold Ring" "Greatsword" "Massive Greathammer" "Massive Mitts" "Polished Bracers" "Secured Wraps" "Sekhema Sandals" "Sirenscale Gloves" "Slipstrike Vest" "Tasalian Greaves" "Vile Robe" "Warlord Cuirass" "Warmonger Bow"
+	AreaLevel >= 65
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 255 255 255
+	SetBackgroundColor 255 200 50 255
+	PlayAlertSound 3 300
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Star
+
+Show # starred base: plain or magic, item level 75-81
+	Mirrored False
+	Corrupted False
+	ItemLevel >= 75
+	Rarity Normal Magic
+	BaseType == "Assassin Garb" "Chiming Staff" "Chronal Sceptre" "Daggerfoot Shoes" "Drakeskin Boots" "Dueling Wand" "Gold Amulet" "Gold Ring" "Greatsword" "Massive Greathammer" "Massive Mitts" "Polished Bracers" "Secured Wraps" "Sekhema Sandals" "Sirenscale Gloves" "Slipstrike Vest" "Tasalian Greaves" "Vile Robe" "Warlord Cuirass" "Warmonger Bow"
+	AreaLevel >= 65
+	SetFontSize 40
+	SetTextColor 255 200 50 255
+	SetBorderColor 255 200 50 255
+	SetBackgroundColor 45 32 0 255
+	PlayEffect Yellow Temp
+	MinimapIcon 1 Yellow Star
+
 Show # $type->decorators->rareeg $tier->basicraredecorator !utility_basicraredecorator
 	Rarity Rare
 	AreaLevel >= 65
@@ -1092,6 +1166,20 @@ Show # identify: best rings and amulets, mod tier 3
 	PlayEffect Cyan
 	MinimapIcon 0 Cyan Star
 
+Show # identify: starred base, item level 82+
+	Identified False
+	ItemLevel >= 82
+	Rarity Rare
+	BaseType == "Assassin Garb" "Chiming Staff" "Chronal Sceptre" "Daggerfoot Shoes" "Drakeskin Boots" "Dueling Wand" "Gold Amulet" "Gold Ring" "Greatsword" "Massive Greathammer" "Massive Mitts" "Polished Bracers" "Secured Wraps" "Sekhema Sandals" "Sirenscale Gloves" "Slipstrike Vest" "Tasalian Greaves" "Vile Robe" "Warlord Cuirass" "Warmonger Bow"
+	AreaLevel >= 65
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 255 255 255
+	SetBackgroundColor 255 200 50 255
+	PlayAlertSound 3 300
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Star
+
 Show # identify: jewellery, mod tier 3
 	Identified False
 	UnidentifiedItemTier >= 3
@@ -1169,6 +1257,19 @@ Show # identify: best rings and amulets, item level 75+
 	SetBackgroundColor 0 75 30 255
 	PlayEffect Cyan Temp
 	MinimapIcon 1 Cyan Star
+
+Show # identify: starred base, item level 75+
+	Identified False
+	ItemLevel >= 75
+	Rarity Rare
+	BaseType == "Assassin Garb" "Chiming Staff" "Chronal Sceptre" "Daggerfoot Shoes" "Drakeskin Boots" "Dueling Wand" "Gold Amulet" "Gold Ring" "Greatsword" "Massive Greathammer" "Massive Mitts" "Polished Bracers" "Secured Wraps" "Sekhema Sandals" "Sirenscale Gloves" "Slipstrike Vest" "Tasalian Greaves" "Vile Robe" "Warlord Cuirass" "Warmonger Bow"
+	AreaLevel >= 65
+	SetFontSize 40
+	SetTextColor 255 200 50 255
+	SetBorderColor 255 200 50 255
+	SetBackgroundColor 45 32 0 255
+	PlayEffect Yellow Temp
+	MinimapIcon 1 Yellow Star
 
 Show # %D7 $type->ut->rare $tier->gear5a !exotics_btier
 	UnidentifiedItemTier >= 5
