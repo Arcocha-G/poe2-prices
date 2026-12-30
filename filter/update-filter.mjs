@@ -53,6 +53,11 @@ const USEFUL_LOOK = {
   common: ['SetFontSize 37', 'SetTextColor 255 225 150 255', 'SetBorderColor 150 125 70 255', 'SetBackgroundColor 35 28 8 255'],
 };
 
+// Strictness, chosen by Arcocha on cards on 30 Dec 2026.
+const MECHANIC_MIN_EXALTED = 1; // runes, essences, emotions, omens... worth less than this are hidden; 0 shows them all. Splinters and Verisium always show.
+const HIDE_UNIQUES = ['low']; // unique groups to hide: 'low' = never worth much, 'check' = usually cheap with one jackpot
+const GEM_MIN_EXALTED = 1; // uncut gems worth less are hidden in maps
+
 const HIDE_LOOK = ['SetFontSize 18', 'DisableDropSound True'];
 
 const LOOK = {
@@ -106,6 +111,7 @@ for (const m of [MARK, MARK_UNIQUES]) if (template.split(m).length !== 2) throw 
 const known = new Set([...template.matchAll(/^#?\tBaseType == [^\n]*/gm)].flatMap((l) => [...l[0].matchAll(/"([^"]+)"/g)].map((m) => m[1])));
 
 const single = {}, stacks = {}, gems = {}, tiers = {}, skipped = [];
+const cheapMechanics = {};
 const cheap = {}; // currency tab items under the minimum, by the stack size that reaches it
 const inTab = new Set(Object.values(USEFUL).flat()), mechanics = [];
 let priced = 0;
@@ -116,11 +122,14 @@ for (const i of prices.items) {
   const isGem = i.level != null; // gem rules match part of the name, the way NeverSink's own do
   if (!isGem && !known.has(i.base)) { skipped.push(i.name); continue; }
   const hide = inTab.has(i.base) && !ALWAYS.includes(i.base) && i.exalted < CURRENCY_MIN_EXALTED;
-  const tier = hide ? 'hidden' : tierOf(i.chaos);
+  const isMechanic = !isGem && !inTab.has(i.base) && !MAY_BE_SMALL.has(i.category) && !i.base.endsWith(' Splinter');
+  const drop = (isGem && i.exalted < GEM_MIN_EXALTED) || (isMechanic && i.exalted < MECHANIC_MIN_EXALTED);
+  const tier = hide || drop ? 'hidden' : tierOf(i.chaos);
   tiers[i.name] = tier;
   priced++;
   if (isGem) { (gems[tier] ??= []).push(i); continue; }
-  if (hide) put(cheap, Math.ceil(CURRENCY_MIN_EXALTED / i.exalted), i.base);
+  if (drop) put(cheapMechanics, Math.ceil(MECHANIC_MIN_EXALTED / i.exalted), i.base);
+  else if (hide) put(cheap, Math.ceil(CURRENCY_MIN_EXALTED / i.exalted), i.base);
   else if (tier === 'D' && !MAY_BE_SMALL.has(i.category)) {
     if (!inTab.has(i.base) && !i.base.endsWith(' Splinter')) mechanics.push(i.base);
   } else put(single, tier, i.base);
@@ -159,8 +168,12 @@ const ranked = new Set(Object.values(uniqueTiers).flat());
 
 const from = (t) => (t === 'D' ? `under ${LIMITS.C} chaos` : `${LIMITS[t]}+ chaos`);
 let rules = block('never shown', [`BaseType == ${list(HIDDEN)}`], HIDE_LOOK).replace('Show', 'Hide');
-const uniqueBlock = (tier, note, look) => (uniqueTiers[tier].length
-  ? block(`uniques: ${note}`, ['Rarity Unique', `BaseType == ${list(uniqueTiers[tier])}`], look) : '');
+const uniqueBlock = (tier, note, look) => {
+  if (!uniqueTiers[tier].length) return '';
+  const hide = HIDE_UNIQUES.includes(tier);
+  const b = block(`uniques: ${note}`, ['Rarity Unique', `BaseType == ${list(uniqueTiers[tier])}`], hide ? HIDE_LOOK : look);
+  return hide ? b.replace('Show', 'Hide') : b;
+};
 rules += uniqueBlock('S', `every unique on this base sells for ${LIMITS.S}+ chaos`, LOOK.S);
 rules += uniqueBlock('A', `every unique on this base sells for ${LIMITS.A}+ chaos`, LOOK.A);
 const uniqueRules = uniqueBlock('check', `usually under ${LIMITS.A} chaos, but one unique on this base sells for ${LIMITS.S}+ chaos`, UNIQUE_LOOK.check)
@@ -170,13 +183,18 @@ const uniqueRules = uniqueBlock('check', `usually under ${LIMITS.A} chaos, but o
 const quiet = new Set([...template.matchAll(/^Show # [^\n]*\n(?:\t[^\n]*\n)+/gm)].filter((b) => / !minimum\n/.test(b[0]))
   .flatMap((b) => [...(b[0].match(/\tBaseType == [^\n]*/)?.[0] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1])));
 const minimum = (names) => names.filter((n) => known.has(n) && (tiers[n] ? tiers[n] === 'D' : quiet.has(n)));
+for (const g of (gems.hidden ?? []).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+  rules += block(`under ${GEM_MIN_EXALTED} exalted: ${g.name}`, [`GemLevel ${g.level}`, `BaseType "${g.base}"`, 'AreaLevel >= 75'], HIDE_LOOK).replace('Show', 'Hide');
+}
 for (const t of ['S', 'A', 'B', 'C', 'D']) {
   if (t === 'D') {
-    for (const n of Object.keys(cheap).map(Number).sort((a, b) => a - b)) {
-      rules += block(`currency: a stack of ${n}+ is worth ${CURRENCY_MIN_EXALTED}+ exalted`, [`StackSize >= ${n}`, `BaseType == ${list(cheap[n])}`], USEFUL_LOOK.common);
+    for (const [what, group, min, look] of [['currency', cheap, CURRENCY_MIN_EXALTED, USEFUL_LOOK.common], ['mechanic items', cheapMechanics, MECHANIC_MIN_EXALTED, USEFUL_LOOK.orbs]]) {
+      for (const n of Object.keys(group).map(Number).sort((x, y) => x - y)) {
+        rules += block(`${what}: a stack of ${n}+ is worth ${min}+ exalted`, [`StackSize >= ${n}`, `BaseType == ${list(group[n])}`], look);
+      }
+      const names = Object.values(group).flatMap((c) => [...c]);
+      if (names.length) rules += block(`${what} under ${min} exalted: hidden`, [`BaseType == ${list(names)}`], HIDE_LOOK).replace('Show', 'Hide');
     }
-    const names = Object.values(cheap).flatMap((c) => [...c]);
-    if (names.length) rules += block(`currency under ${CURRENCY_MIN_EXALTED} exalted: hidden`, [`BaseType == ${list(names)}`], HIDE_LOOK).replace('Show', 'Hide');
   }
   if (t === 'D') for (const [k, what] of [['orbs', 'currency tab orbs'], ['common', 'currency tab, common orbs and shards']]) {
     const names = minimum(USEFUL[k]);
