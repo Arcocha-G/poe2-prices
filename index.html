@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>PoE 2 currency panel</title>
+<meta name="description" content="Hourly Path of Exile 2 currency exchange rates with charts, movers, a converter and a searchable board.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e1613;--deep:#09100d;--panel:#15201b;--line:#2a3a32;--ink:#efeadb;--dim:#a3afa5;--gold:#e0ba62;--up:#62d18d;--down:#ff7d6e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:22px;font-weight:600;line-height:1.1}h2{font-size:18px;font-weight:600}
+button,input,select{font:inherit;color:inherit;background:var(--deep);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:0 12px}
+button{cursor:pointer}button:hover{border-color:var(--dim)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[aria-pressed=true]{background:var(--gold);color:#17130a;border-color:var(--gold)}
+.up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--dim)}[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:auto;padding:0 16px}
+header{background:var(--deep)}
+header .wrap{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between;padding-block:12px}
+#status{font-size:15px;color:var(--dim)}
+#status b{color:var(--ink);font-weight:500}
+#tape{overflow:hidden;border-block:1px solid var(--line);background:var(--deep);white-space:nowrap}
+#tape div{display:inline-block;padding:7px 0;animation:tape 90s linear infinite}
+#tape:hover div{animation-play-state:paused}
+#tape span{margin-right:32px}
+@keyframes tape{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#tape{overflow-x:auto}#tape div{animation:none}}
+.get{display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;margin-top:16px;padding:12px 16px;border:1px solid var(--gold);border-radius:6px;background:var(--panel)}
+.get>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.get>div>a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:4px;background:var(--gold);color:#17130a;font-weight:600;text-decoration:none}
+.get p{font-size:15px;line-height:1.35;color:var(--dim)}.get p a{color:var(--ink)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding-block:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.quote{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:flex-start}
+#price{font-size:clamp(34px,6vw,50px);font-weight:600;line-height:1.05}
+#delta{font-size:17px}
+.set{display:flex;flex-wrap:wrap;gap:6px}
+#chart{display:block;width:100%;height:290px;margin-top:8px;touch-action:pan-y}
+#chart text{fill:var(--dim);font-size:13px}
+.side{display:grid;gap:16px;align-content:start}
+.pair{display:grid;grid-template-columns:1fr auto auto;gap:12px;width:100%;text-align:start;align-items:center;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;min-height:46px}
+.pair:first-of-type{border-top:0}
+.pair b{font-size:20px;font-weight:600}
+.pair[aria-pressed=true]{color:var(--gold)}
+.pair em{font-style:normal;min-width:62px;text-align:end}
+.conv{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;margin-top:10px}
+.conv label{display:contents}
+#out{font-size:24px;font-weight:600;color:var(--gold);margin-top:10px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.movers{display:grid;grid-template-columns:1fr 1fr;gap:16px 40px;margin-top:8px}
+.mv{display:grid;grid-template-columns:minmax(0,1fr) 40% 74px;gap:10px;align-items:center;width:100%;background:none;border:0;padding:0;text-align:start;min-height:44px}
+.mv i{height:12px;border-radius:2px;display:block;background:currentColor}
+.mv span:last-child{text-align:end}
+.board{margin-block:16px 40px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#q{flex:1 1 200px;font-size:16px}#cat{font-size:16px}
+.scroll{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%}
+th{text-align:end;font-weight:500;color:var(--dim);padding:0}
+th button{background:none;border:0;padding:0 8px;width:100%;text-align:inherit;white-space:nowrap}
+th[aria-sort] button{color:var(--gold)}
+td{border-top:1px solid var(--line);padding:0 8px;height:44px;text-align:end;white-space:nowrap}
+.name{text-align:start;white-space:normal}
+tbody tr:hover{background:#1b2922}tr.on{background:#26301f}
+.pick{background:none;border:0;padding:4px 0;text-align:start;line-height:1.2}
+.pin{width:44px;padding:0}.star{background:none;border:0;padding:0;width:44px;color:var(--dim)}.star[aria-pressed=true]{color:var(--gold);background:none}
+td svg{display:inline-block;vertical-align:middle}
+#more{margin-top:12px;width:100%}
+footer{color:var(--dim);font-size:15px;padding-bottom:40px}
+@media(max-width:860px){.get{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.get>div{grid-template-columns:minmax(0,1fr)}.get>div>a{justify-content:center}.movers{grid-template-columns:1fr}#chart{height:230px}td,th button{padding:0 5px}.v,.s,.h1{display:none}.star,.pin{width:32px}td{font-size:15px}}
+</style></head><body>
+<header><div class="wrap"><h1>PoE 2 currency panel</h1><p id="status" role="status">Loading prices…</p></div></header>
+<div id="tape" aria-hidden="true"><div></div></div>
+<aside class="wrap" aria-label="Downloads for the game"><div class="get">
+<div><a href="FloorPrices.zip" download>Download price overlay</a><p>Press F4 in the game to see what items on the floor are worth. Early version, not yet confirmed in the real game. Windows may warn that it is unsigned. <a href="https://github.com/Arcocha-G/poe2-prices/blob/main/overlay/README.txt">Instructions</a></p></div>
+<div><a href="https://www.pathofexile.com/item-filter/pdDOKnuQ">Follow loot filter</a><p>Highlights drops by what they sell for. Sign in to the PoE site, press Follow, then choose it in the game’s item filter options. New versions arrive when you reload your filters. Nothing to download.</p></div>
+</div></aside>
+<main class="wrap" id="main" hidden>
+<section class="top">
+  <div class="box">
+    <div class="quote"><div><h2 id="pairName"></h2><p id="price"></p><p id="delta"></p></div>
+      <div class="set" id="range" role="group" aria-label="Chart range"><button data-v="24">24 hours</button><button data-v="168">7 days</button></div></div>
+    <svg id="chart" role="img" aria-label="Price chart"></svg>
+    <p class="dim" id="note"></p>
+  </div>
+  <div class="side">
+    <div class="box"><h2>Main pairs</h2><div id="pairs"></div></div>
+    <div class="box"><h2>Converter</h2><div class="conv">
+      <input id="amt" type="number" min="0" step="any" value="1" inputmode="decimal" aria-label="Amount"><select id="from" aria-label="From"></select>
+      <span class="dim" style="align-self:center;text-align:end">into</span><select id="to" aria-label="Into"></select></div><p id="out" aria-live="polite"></p></div>
+  </div>
+</section>
+<section class="box"><div class="head"><h2>Biggest movers</h2><div class="set" id="span" role="group" aria-label="Movers period"><button data-v="6">24 hours</button><button data-v="7">7 days</button></div></div>
+  <div class="movers"><div id="gain"></div><div id="lose"></div></div><p class="dim">Priced in divines. Only items with at least 50 divines traded.</p></section>
+<section class="board"><div class="head"><h2>Exchange board</h2><div class="set" id="unit" role="group" aria-label="Price unit"><button data-v="auto">Auto</button><button data-v="divine">Divine</button><button data-v="chaos">Chaos</button><button data-v="exalted">Exalted</button></div></div>
+  <div class="tools"><input id="q" type="search" placeholder="Find an item" aria-label="Find an item"><select id="cat" aria-label="Category"></select></div>
+  <div class="scroll"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
+  <button id="more" hidden>Show more</button></section>
+<footer><p>Prices from <a href="https://poe.ninja/poe2/economy" style="color:inherit">poe.ninja</a>, in-game currency exchange. Updated about every hour. In Auto and Divine, changes are measured against the divine, and the divine itself against the exalted. Volume is the value traded, in divines. A price with little volume can be far off.</p><p>The loot filter is built on NeverSink’s filter (<a href="LICENSE-NeverSink.txt" style="color:inherit">MIT licence</a>).</p><p>Fan-made. This product isn’t affiliated with or endorsed by Grinding Gear Games in any way. Not affiliated with poe.ninja.</p></footer>
+</main>
+<script>
+{
+const $=(i)=>document.getElementById(i);
+const CATS={Currency:'Currency',Fragments:'Fragments',Abyss:'Abyss',UncutGems:'Uncut gems',LineageSupportGems:'Lineage gems',Essences:'Essences',SoulCores:'Soul cores',Idols:'Idols',Runes:'Runes',Ritual:'Omens',Expedition:'Expedition',Delirium:'Delirium',Breach:'Breach and catalysts',Verisium:'Verisium',Forgemarks:'Forgemarks'};
+const DIV='Currency/divine',CH='Currency/chaos',EX='Currency/exalted';
+const UNIT={divine:DIV,chaos:CH,exalted:EX},SHORT={[DIV]:'div',[CH]:'chaos',[EX]:'ex'};
+const PAIRS=[[DIV,EX,'Divine / Exalted'],[DIV,CH,'Divine / Chaos'],[CH,EX,'Chaos / Exalted'],['Currency/mirror',DIV,'Mirror / Divine']];
+const esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>'&#'+c.charCodeAt(0)+';');
+let data=null,hist=null,by=new Map(),shown=60,stars=new Set();
+const st={key:DIV,base:EX,range:168,span:6,unit:'auto',cat:'Currency',sort:4,dir:-1,q:'',amt:'1',from:DIV,to:EX};
+try{stars=new Set(JSON.parse(localStorage.getItem('stars')||'[]'))}catch{}
+
+const num=(n)=>{if(n==null||!isFinite(n))return '–';const a=Math.abs(n);return n.toLocaleString('en-US',{maximumFractionDigits:a>=1000?0:a>=100?1:a>=1?2:a>=.01?3:5})};
+const pct=(c)=>c==null||!isFinite(c)?'<span class="dim">–</span>':`<span class="${c>0?'up':c<0?'down':'dim'}">${c>0?'▲ ':c<0?'▼ ':''}${Math.abs(c).toFixed(Math.abs(c)>=100?0:1)}%</span>`;
+const row=(k)=>by.get(k);
+// Change of an item priced in another item: poe.ninja's figures are all against the divine.
+const chg=(r,base,col)=>{const a=r[0]===DIV?0:r[col],b=base===DIV?0:row(base)?.[col];return a==null||b==null?null:((1+a/100)/(1+b/100)-1)*100};
+const autoBase=(r)=>r[0]===DIV||r[0]===CH?EX:r[0]===EX?DIV:r[3]>=1?DIV:r[3]>=row(CH)[3]?CH:EX;
+const show=(r,base)=>{const p=r[3]/row(base)[3];return r[0]===EX&&base===DIV?`${num(1/p)} <span class="dim">per div</span>`:p<.01&&base===EX?`${num(1/p)} <span class="dim">per ex</span>`:`${num(p)} <span class="dim">${SHORT[base]}</span>`};
+
+function daily(k){ // eight daily prices in divines, rebuilt from the 7-day % points
+  if(k===DIV)return Array(8).fill(1);
+  const r=row(k),s=r?.[8];if(!s||s.length<7||r[7]==null)return null;
+  const start=r[3]/(1+r[7]/100);return[0,...s].map((c)=>c==null?null:start*(1+c/100));
+}
+function series(k,base,hours){
+  const end=Date.parse(data.updated),from=end-hours*36e5,hv=(x)=>x===DIV?hist.times.map(()=>1):hist.values[x];
+  if(hist&&hist.league===data.league&&hv(k)&&hv(base)){
+    const a=hv(k),b=hv(base),pts=hist.times.map((t,i)=>[Date.parse(t),a[i]&&b[i]?a[i]/b[i]:null]).filter((p)=>p[1]&&p[0]>=from&&p[0]<=end);
+    if(pts.length>1&&(hours<=24||pts.at(-1)[0]-pts[0][0]>=5*864e5))return{pts,hourly:true};
+  }
+  if(hours<=24)return{pts:[],hourly:true};
+  const a=daily(k),b=daily(base);if(!a||!b)return{pts:[]};
+  return{pts:a.map((v,i)=>[end-(7-i)*864e5,v&&b[i]?v/b[i]:null]).filter((p)=>p[1])};
+}
+function draw(){
+  if(!data)return;
+  const svg=$('chart'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const {pts,hourly}=series(st.key,st.base,st.range);
+  $('note').textContent=pts.length<2?'':hourly?'One point per hour.':'One point per day. Hourly detail fills in as the panel collects prices.';
+  if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">${st.range<=24?'Not enough hours collected yet. Try 7 days.':'No price history for this item.'}</text>`;return}
+  const v=pts.map((p)=>p[1]);let lo=Math.min(...v),hi=Math.max(...v);const pad=(hi-lo||hi*.02)*.12;lo-=pad;hi+=pad;
+  const R=64,t0=pts[0][0],t1=pts.at(-1)[0],x=(t)=>(t-t0)/(t1-t0)*(W-R),y=(p)=>12+(hi-p)/(hi-lo)*(H-42);
+  const c=v.at(-1)>=v[0]?'var(--up)':'var(--down)',line=pts.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('');
+  let g='';for(let i=0;i<4;i++){const p=lo+(hi-lo)*(i+.5)/4;g+=`<path d="M0 ${y(p)}H${W-R}" stroke="var(--line)"/><text x="${W-R+8}" y="${y(p)+4}">${num(p)}</text>`}
+  const n=W<500?3:5;for(let i=0;i<n;i++){const t=t0+(t1-t0)*i/(n-1),d=new Date(t);g+=`<text x="${x(t)}" y="${H-6}" text-anchor="${i?i===n-1?'end':'middle':'start'}">${st.range<=24?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([],{day:'numeric',month:'short'})}</text>`}
+  svg.innerHTML=g+`<path d="${line}L${W-R} ${H-30}L0 ${H-30}Z" fill="${c}" opacity=".16"/><path d="${line}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(t1)}" cy="${y(v.at(-1))}" r="4.5" fill="${c}"/><g id="hover"></g>`;
+  svg.onpointermove=(e)=>{const px=e.clientX-svg.getBoundingClientRect().left;let b=pts[0];for(const p of pts)if(Math.abs(x(p[0])-px)<Math.abs(x(b[0])-px))b=p;
+    const bx=x(b[0]),end=bx>W/2,label=num(b[1])+' '+SHORT[st.base]+', '+new Date(b[0]).toLocaleString([],hourly?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'short'});
+    $('hover').innerHTML=`<path d="M${bx} 8V${H-30}" stroke="var(--dim)" stroke-dasharray="3 3"/><circle cx="${bx}" cy="${y(b[1])}" r="5" fill="var(--ink)"/><text x="${bx+(end?-9:9)}" y="20" text-anchor="${end?'end':'start'}" style="fill:var(--ink);font-size:15px;paint-order:stroke;stroke:var(--panel);stroke-width:5px">${esc(label)}</text>`};
+  svg.onpointerleave=()=>{const h=$('hover');if(h)h.innerHTML=''};
+}
+const spark=(r,base)=>{const d=daily(r[0]),b=daily(base);if(!d||!b)return'';const v=d.map((p,i)=>p/b[i]).filter((p)=>p&&isFinite(p)),lo=Math.min(...v),hi=Math.max(...v),s=hi-lo||1;
+  return `<svg width="90" height="26" aria-hidden="true"><path d="${v.map((p,i)=>(i?'L':'M')+(2+i*86/(v.length-1)).toFixed(1)+' '+(23-(p-lo)/s*20).toFixed(1)).join('')}" fill="none" stroke="${v.at(-1)>=v[0]?'var(--up)':'var(--down)'}" stroke-width="1.8"/></svg>`};
+const press=(id,val)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===String(val))};
+function quote(){
+  const r=row(st.key),b=row(st.base);
+  $('pairName').textContent=`${r[1]} in ${b[1]}s`;$('price').textContent=num(r[3]/b[3]);
+  $('delta').innerHTML=['1 hour','24 hours','7 days'].map((l,i)=>`${pct(chg(r,st.base,5+i))} <span class="dim">${l}</span>`).join(' &nbsp; ');
+  press('range',st.range);
+  $('pairs').innerHTML=PAIRS.filter((p)=>row(p[0])).map((p,i)=>`<button class="pair" data-i="${i}" aria-pressed="${p[0]===st.key&&p[1]===st.base}"><span>${p[2]}</span><b>${num(row(p[0])[3]/row(p[1])[3])}</b><em>${pct(chg(row(p[0]),p[1],6)??chg(row(p[0]),p[1],7))}</em></button>`).join('');
+  draw();
+}
+function convert(){const a=row(st.from),b=row(st.to),n=parseFloat(st.amt);$('out').textContent=a&&b&&n>=0?`${num(n*a[3]/b[3])} ${b[1]}`:'Enter an amount'}
+function movers(){
+  const has=data.rows.some((r)=>r[6]!=null&&r[0]!==DIV);$('span').children[0].disabled=!has;
+  $('span').children[0].title=has?'':'Ready after a day of collected prices';const col=has?st.span:7;press('span',col);
+  const l=data.rows.filter((r)=>r[0]!==DIV&&r[4]>=50&&r[col]!=null).sort((a,b)=>b[col]-a[col]);
+  const list=(rows,cls)=>{const m=Math.max(1,...rows.map((r)=>Math.abs(r[col])));return rows.map((r)=>`<button class="mv" data-k="${esc(r[0])}"><span>${esc(r[1])}</span><span class="${cls}"><i style="width:${Math.max(2,Math.abs(r[col])/m*100)}%"></i></span><span>${pct(r[col])}</span></button>`).join('')||'<p class="dim">None right now.</p>'};
+  $('gain').innerHTML=list(l.filter((r)=>r[col]>0).slice(0,5),'up');$('lose').innerHTML=list(l.filter((r)=>r[col]<0).slice(-5).reverse(),'down');
+}
+const COLS=[[1,'Item','name'],[3,'Price',''],[5,'1h','h1'],[6,'24h',''],[7,'7d',''],[4,'Volume','v']];
+function board(){
+  press('unit',st.unit);
+  $('cols').innerHTML='<th class="pin"></th>'+COLS.map(([c,l,k])=>`<th class="${k}" ${st.sort===c?`aria-sort="${st.dir<0?'descending':'ascending'}"`:''}><button data-c="${c}">${l}${st.sort===c?st.dir<0?' ↓':' ↑':''}</button></th>`).join('')+'<th class="s">Last 7 days</th>';
+  const base=st.unit==='auto'?DIV:UNIT[st.unit],q=st.q.trim().toLowerCase(),c=st.sort;
+  const val=(r)=>c===1?r[1]:c>=5?chg(r,r[0]===DIV&&base===DIV?EX:base,c):r[c];
+  const l=data.rows.filter((r)=>q?r[1].toLowerCase().includes(q):st.cat==='*'||(st.cat==='stars'?stars.has(r[0]):r[2]===st.cat))
+    .map((r)=>[r,val(r)]).sort(([,a],[,b])=>a==null?1:b==null?-1:(a<b?-1:a>b?1:0)*st.dir).map((p)=>p[0]);
+  $('rows').innerHTML=l.slice(0,shown).map((r)=>{const u=st.unit==='auto'?autoBase(r):base,cb=r[0]===DIV&&base===DIV?EX:base;
+    return `<tr class="${r[0]===st.key?'on':''}"><td class="pin"><button class="star" data-s="${esc(r[0])}" aria-pressed="${stars.has(r[0])}" aria-label="Watch ${esc(r[1])}">${stars.has(r[0])?'★':'☆'}</button></td><td class="name"><button class="pick" data-k="${esc(r[0])}">${esc(r[1])}</button></td><td>${show(r,u)}</td><td class="h1">${pct(chg(r,cb,5))}</td><td>${pct(chg(r,cb,6))}</td><td>${pct(chg(r,cb,7))}</td><td class="v">${num(r[4])}</td><td class="s">${spark(r,cb)}</td></tr>`}).join('')
+    ||`<tr><td colspan="8" class="name dim">${st.cat==='stars'&&!q?'Tap the star beside an item to watch it here.':'No item matches.'}</td></tr>`;
+  $('more').hidden=l.length<=shown;$('more').textContent=`Show more (${l.length-shown} left)`;
+}
+function tape(){
+  const t=data.rows.filter((r)=>r[0]!==DIV&&r[2]==='Currency').sort((a,b)=>b[4]-a[4]).slice(0,18).map((r)=>`<span>${esc(r[1])} <b>${show(r,autoBase(r))}</b> ${pct(r[6]??r[7])}</span>`).join('');
+  $('tape').firstChild.innerHTML=t+t;
+}
+function status(){
+  if(!data)return;const m=Math.max(0,Math.round((Date.now()-Date.parse(data.updated))/6e4)),ago=m<1?'just now':m<60?`${m} min ago`:m<2880?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`;
+  $('status').innerHTML=`${esc(data.league)}. Updated <b class="${m>200?'down':''}">${ago}</b>`;
+}
+function setData(d){
+  if(!d?.rows?.length||(data&&d.league===data.league&&d.updated<data.updated))return;
+  if(!d.rows.some((r)=>r[0]===DIV))d={...d,rows:[[DIV,'Divine Orb','Currency',1,null,0,0,0,[0,0,0,0,0,0,0]],...d.rows]};
+  data=d;by=new Map(d.rows.map((r)=>[r[0],r]));
+  if(!row(CH)||!row(EX)){$('status').textContent='The price data is incomplete.';data=null;return}
+  for(const k of['key','from','to'])if(!row(st[k]))st[k]=k==='to'?EX:DIV;
+  const opts=(sel)=>Object.keys(CATS).map((c)=>{const l=d.rows.filter((r)=>r[2]===c).sort((a,b)=>a[1].localeCompare(b[1]));return l.length?`<optgroup label="${CATS[c]}">${l.map((r)=>`<option value="${esc(r[0])}"${r[0]===sel?' selected':''}>${esc(r[1])}</option>`).join('')}</optgroup>`:''}).join('');
+  $('from').innerHTML=opts(st.from);$('to').innerHTML=opts(st.to);
+  $('cat').innerHTML=`<option value="stars">Watchlist</option><option value="*">Everything</option>`+Object.keys(CATS).map((c)=>`<option value="${c}">${CATS[c]}</option>`).join('');$('cat').value=st.cat;
+  $('main').hidden=false;$('q').value=st.q;$('amt').value=st.amt;
+  status();tape();quote();convert();movers();board();
+}
+function pick(k,base){const r=row(k);if(!r)return;st.key=k;st.base=base||autoBase(r);quote();board()}
+
+for(const [id,prop,fn] of[['range','range',()=>{press('range',st.range);draw()}],['span','span',movers],['unit','unit',board]])
+  $(id).onclick=(e)=>{const b=e.target.closest('button');if(!b||b.disabled)return;st[prop]=prop==='unit'?b.dataset.v:Number(b.dataset.v);fn()};
+$('pairs').onclick=(e)=>{const b=e.target.closest('button');if(b){const p=PAIRS.filter((x)=>row(x[0]))[b.dataset.i];pick(p[0],p[1])}};
+for(const id of['gain','lose'])$(id).onclick=(e)=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)};
+$('cols').onclick=(e)=>{const c=Number(e.target.closest('button')?.dataset.c);if(!c)return;st.dir=st.sort===c?-st.dir:c===1?1:-1;st.sort=c;board()};
+$('rows').onclick=(e)=>{const s=e.target.closest('.star'),p=e.target.closest('.pick');
+  if(s){const k=s.dataset.s;stars.has(k)?stars.delete(k):stars.add(k);try{localStorage.setItem('stars',JSON.stringify([...stars]))}catch{}board()}
+  else if(p){pick(p.dataset.k);$('main').scrollIntoView({block:'start'})}};
+$('q').oninput=(e)=>{st.q=e.target.value;shown=60;board()};
+$('cat').onchange=(e)=>{st.cat=e.target.value;st.q=$('q').value='';shown=60;board()};
+$('more').onclick=()=>{shown+=100;board()};
+$('amt').oninput=(e)=>{st.amt=e.target.value;convert()};
+for(const k of['from','to'])$(k).onchange=(e)=>{st[k]=e.target.value;convert()};
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+setInterval(status,30000);
+
+const get=async(name)=>{const r=await fetch(name,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+async function load(){
+  try{
+    const d=await get('latest.json');
+    if(d.updated!==data?.updated){setData(d);hist=await get('history.json').catch(()=>hist);draw()}
+  }catch{if(!data)$('status').textContent='The prices can’t be reached right now. Trying again in a few minutes.'}
+}
+load();setInterval(load,300000);
+}
+</script></body></html>
